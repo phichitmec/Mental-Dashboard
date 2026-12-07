@@ -1856,6 +1856,73 @@
         });
       }
 
+      const MONTHS_EN = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+
+      function pad2(n) {
+        return n < 10 ? '0' + n : String(n);
+      }
+
+      // Parse raw submitted_at (e.g. ISO UTC "2026-12-07T08:20:52.000Z" or local Bangkok string)
+      // and format in Thailand timezone (UTC+7) as "7 December 2026 15:20"
+      function parseSubmittedAtBangkok(rawVal) {
+        const s = String(rawVal === undefined || rawVal === null ? '' : rawVal).trim();
+        if (!s) return { display: '', dateOnly: '', ts: 0 };
+
+        let utcMs = NaN;
+        const noTzMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?$/);
+        if (noTzMatch) {
+          utcMs = Date.UTC(
+            Number(noTzMatch[1]),
+            Number(noTzMatch[2]) - 1,
+            Number(noTzMatch[3]),
+            Number(noTzMatch[4]) - 7,
+            Number(noTzMatch[5]),
+            Number(noTzMatch[6] || 0)
+          );
+        } else {
+          const parsed = new Date(s);
+          if (!Number.isNaN(parsed.getTime())) {
+            if (/[zZ]|[+\-]\d{2}:?\d{2}$/.test(s)) {
+              utcMs = parsed.getTime();
+            } else {
+              utcMs = Date.UTC(
+                parsed.getFullYear(),
+                parsed.getMonth(),
+                parsed.getDate(),
+                parsed.getHours() - 7,
+                parsed.getMinutes(),
+                parsed.getSeconds()
+              );
+            }
+          }
+        }
+
+        if (Number.isNaN(utcMs)) {
+          const fallbackDate = s.slice(0, 10);
+          return {
+            display: s,
+            dateOnly: /^\d{4}-\d{2}-\d{2}$/.test(fallbackDate) ? fallbackDate : '',
+            ts: 0
+          };
+        }
+
+        const bkk = new Date(utcMs + (7 * 60 * 60 * 1000));
+        const day = bkk.getUTCDate();
+        const monthIdx = bkk.getUTCMonth();
+        const year = bkk.getUTCFullYear();
+        const hh = pad2(bkk.getUTCHours());
+        const mm = pad2(bkk.getUTCMinutes());
+
+        return {
+          display: day + ' ' + MONTHS_EN[monthIdx] + ' ' + year + ' ' + hh + ':' + mm,
+          dateOnly: year + '-' + pad2(monthIdx + 1) + '-' + pad2(day),
+          ts: utcMs
+        };
+      }
+
       // Normalize any raw row from Google Sheet into a clean typed record
       function normalizeRow(raw, idx) {
         const qScores = {};
@@ -1879,13 +1946,13 @@
         const scoreTot = Number(raw.score_total) || (scoreEmo + scoreEnc + scoreCop);
 
         const isAnon = raw.is_anonymous === true || String(raw.is_anonymous).toUpperCase() === 'TRUE';
-        const submittedStr = String(raw.submitted_at || '').trim();
-        const dateOnly = submittedStr.slice(0, 10);
+        const parsedTime = parseSubmittedAtBangkok(raw.submitted_at);
 
         return {
           submission_id: String(raw.submission_id || ('row-' + (idx + 1))),
-          submitted_at: submittedStr,
-          date_only: /^\d{4}-\d{2}-\d{2}$/.test(dateOnly) ? dateOnly : '',
+          submitted_at: parsedTime.display,
+          submitted_ts: parsedTime.ts,
+          date_only: parsedTime.dateOnly,
           is_anonymous: isAnon,
           respondent_name: isAnon ? 'Anonymous' : String(raw.respondent_name || 'ไม่ระบุชื่อ'),
           gender: String(raw.gender || 'ไม่ระบุ').trim(),
@@ -2643,6 +2710,9 @@
         const mult = state.sortDir === 'asc' ? 1 : -1;
 
         arr.sort(function (a, b) {
+          if (field === 'submitted_at') {
+            return (a.submitted_ts - b.submitted_ts) * mult;
+          }
           const va = a[field];
           const vb = b[field];
           if (typeof va === 'number' && typeof vb === 'number') {
