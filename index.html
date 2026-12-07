@@ -62,7 +62,6 @@
 
       --font-body: 'Sarabun', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
       --font-heading: 'Prompt', 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
     * {
@@ -324,19 +323,6 @@
       flex: 1;
       height: 1px;
       background: var(--border);
-    }
-
-    .login-footer-tools {
-      margin-top: var(--space-6);
-      padding-top: var(--space-4);
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 0.84rem;
-      color: var(--muted);
     }
 
     /* Dashboard Top Header */
@@ -1042,38 +1028,6 @@
       font-size: 0.8rem;
       color: var(--muted);
     }
-
-    .code-area {
-      width: 100%;
-      font-family: var(--font-mono);
-      font-size: 0.82rem;
-      line-height: 1.5;
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid #334155;
-      border-radius: var(--radius-sm);
-      padding: 14px;
-      resize: vertical;
-    }
-
-    .mono-chip {
-      font-family: var(--font-mono);
-      font-size: 0.82rem;
-      background: #e2e8f0;
-      padding: 2px 6px;
-      border-radius: 4px;
-      word-break: break-all;
-    }
-
-    .steps-list {
-      margin: 0 0 16px 0;
-      padding-left: 20px;
-      font-size: 0.91rem;
-    }
-
-    .steps-list li + li {
-      margin-top: 6px;
-    }
   </style>
 </head>
 <body>
@@ -1131,13 +1085,6 @@
           </svg>
           ทดลองดูตัวอย่าง Dashboard (ข้อมูลจำลอง)
         </button>
-
-        <div class="login-footer-tools">
-          <span>ต้องอัปเดต <code>Code.gs</code> เพื่อรองรับการดึงข้อมูลครั้งแรก</span>
-          <button type="button" id="btn-login-codegs" class="btn btn-secondary btn-sm">
-            ดูโค้ด Code.gs ชุดรองรับ Dashboard
-          </button>
-        </div>
       </div>
     </div>
   </section>
@@ -1164,9 +1111,6 @@
           </button>
           <button type="button" id="btn-export-csv" class="btn btn-secondary btn-sm">
             ส่งออก CSV (ตามตัวกรอง)
-          </button>
-          <button type="button" id="btn-dash-codegs" class="btn btn-secondary btn-sm">
-            โค้ด Code.gs
           </button>
           <button type="button" id="btn-logout" class="btn btn-secondary btn-sm">
             ออกจากระบบ
@@ -1501,34 +1445,6 @@
     </div>
   </div>
 
-  <!-- MODAL 2: UNIFIED CODE.GS FOR GOOGLE APPS SCRIPT -->
-  <div id="codegs-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="codegs-modal-title">
-    <div class="modal-dialog">
-      <div class="modal-header">
-        <h2 id="codegs-modal-title">โค้ด Code.gs ชุดสมบูรณ์ (รองรับทั้งส่งแบบประเมิน &amp; ดึงข้อมูล Dashboard)</h2>
-        <button type="button" id="btn-close-codegs" class="modal-close" aria-label="ปิดหน้าต่าง">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div style="background: var(--surface-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 16px; margin-bottom: 14px; font-size: 0.88rem;">
-          <div><strong>Spreadsheet ID:</strong> <span class="mono-chip">15KK8I-jbjIGj1absxHN6tmQ23HL65Q0pn4K4jY4HQ5M</span></div>
-          <div style="margin-top: 4px;"><strong>Sheet Name:</strong> <span class="mono-chip">evaluations</span> • <strong>รหัสผ่านอาจารย์เริ่มต้น:</strong> <span class="mono-chip">phichitmec</span></div>
-        </div>
-
-        <ol class="steps-list">
-          <li>คัดลอกโค้ดด้านล่างไปวางทับในไฟล์ <strong>Code.gs</strong> โปรเจกต์เดียวกับระบบส่งแบบประเมิน (โค้ดนี้รวมทั้งฟังก์ชันรับข้อมูลจากนิสิต 37 คอลัมน์ และฟังก์ชันตรวจสอบรหัสผ่านดึงข้อมูลเข้า Dashboard ไว้ด้วยกันแล้ว)</li>
-          <li>กดบันทึก แล้วไปที่ <strong>Deploy &gt; Manage deployments &gt; กดไอคอนดินสอ (Edit) &gt; Version: New version</strong> (ตั้งค่า Who has access เป็น <strong>Anyone</strong>) แล้วกด Deploy</li>
-          <li>เมื่ออัปเดตแล้ว คุณสามารถนำไฟล์ Dashboard นี้ไปขึ้น GitHub Pages (เช่นโฟลเดอร์ <code>/admin/</code> หรือแยก Repository) แล้วใช้รหัสผ่าน <code>phichitmec</code> เข้าดูข้อมูลจริงได้ทันที</li>
-        </ol>
-
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
-          <strong>โค้ด Code.gs ฉบับเต็ม:</strong>
-          <button type="button" id="btn-copy-codegs" class="btn btn-primary btn-sm">คัดลอกโค้ด Code.gs</button>
-        </div>
-        <textarea id="codegs-textarea" class="code-area" rows="15" readonly></textarea>
-      </div>
-    </div>
-  </div>
-
   <script>
     (function () {
       'use strict';
@@ -1561,215 +1477,6 @@
         { id: 19, cat: 'coping', catName: 'สู้ (จัดการปัญหา)', text: 'ฉันเตรียมหาทางออกไว้ หากปัญหาร้ายแรงกว่าที่คิด', reverse: false },
         { id: 20, cat: 'coping', catName: 'สู้ (จัดการปัญหา)', text: 'ฉันชอบฟังความคิดเห็นที่แตกต่างจากฉัน', reverse: false }
       ];
-
-      const UNIFIED_CODE_GS = [
-        '/**',
-        ' * Backend ฉบับสมบูรณ์: ระบบแบบประเมินความเข้มแข็งทางใจ (RQ) + Instructor Dashboard',
-        ' * เชื่อมต่อ Google Sheet แท็บ evaluations (37 คอลัมน์: A-AK)',
-        ' */',
-        "const SPREADSHEET_ID = '15KK8I-jbjIGj1absxHN6tmQ23HL65Q0pn4K4jY4HQ5M';",
-        "const SHEET_NAME = 'evaluations';",
-        "const ADMIN_PASSCODE = 'phichitmec';",
-        "const ALLOWED_GENDERS = ['ชาย', 'หญิง', 'ไม่ระบุ'];",
-        "const ALLOWED_YEARS = ['ปี4', 'ปี5', 'ปี6', 'อื่นๆ'];",
-        'const REVERSE_ITEMS = { 1: true, 5: true, 14: true, 15: true, 16: true };',
-        '',
-        'const HEADERS = [',
-        "  'submission_id', 'submitted_at', 'pdpa_consent', 'is_anonymous',",
-        "  'respondent_name', 'gender', 'age', 'student_year', 'student_year_detail',",
-        "  'score_emotional', 'level_emotional',",
-        "  'score_encouragement', 'level_encouragement',",
-        "  'score_coping', 'level_coping',",
-        "  'score_total', 'level_total',",
-        "  'q01_score', 'q02_score', 'q03_score', 'q04_score', 'q05_score',",
-        "  'q06_score', 'q07_score', 'q08_score', 'q09_score', 'q10_score',",
-        "  'q11_score', 'q12_score', 'q13_score', 'q14_score', 'q15_score',",
-        "  'q16_score', 'q17_score', 'q18_score', 'q19_score', 'q20_score'",
-        '];',
-        '',
-        'function initialSetup() {',
-        '  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);',
-        '  let sheet = ss.getSheetByName(SHEET_NAME);',
-        '  if (!sheet) sheet = ss.insertSheet(SHEET_NAME);',
-        '  sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);',
-        "  sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold').setBackground('#f0fdfa');",
-        '  sheet.setFrozenRows(1);',
-        '}',
-        '',
-        'function ensureHeaders_(sheet) {',
-        '  const lastRow = sheet.getLastRow();',
-        '  const lastCol = sheet.getLastColumn();',
-        '  if (lastRow === 0 || (lastRow === 1 && lastCol !== HEADERS.length)) {',
-        '    sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);',
-        "    sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold').setBackground('#f0fdfa');",
-        '    sheet.setFrozenRows(1);',
-        '  }',
-        '}',
-        '',
-        'function doGet() {',
-        '  return jsonResponse_({',
-        "    status: 'ok',",
-        "    service: 'RQ Assessment & Instructor Dashboard API',",
-        '    sheet: SHEET_NAME,',
-        "    timestamp: Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd HH:mm:ss')",
-        '  });',
-        '}',
-        '',
-        'function doPost(e) {',
-        '  if (!e || !e.postData || !e.postData.contents) {',
-        "    return jsonResponse_({ status: 'error', message: 'ไม่พบข้อมูลที่ส่งมา (Empty payload)' });",
-        '  }',
-        '',
-        '  let payload;',
-        '  try {',
-        '    payload = JSON.parse(e.postData.contents);',
-        '  } catch (parseErr) {',
-        "    return jsonResponse_({ status: 'error', message: 'รูปแบบ JSON ไม่ถูกต้อง' });",
-        '  }',
-        '',
-        '  // 1) กรณีอาจารย์ดึงข้อมูลเข้า Dashboard',
-        "  if (payload.action === 'fetch_dashboard') {",
-        '    return handleFetchDashboard_(payload);',
-        '  }',
-        '',
-        '  // 2) กรณีนิสิตส่งคำตอบแบบประเมิน',
-        '  return handleSubmitEvaluation_(payload);',
-        '}',
-        '',
-        'function handleFetchDashboard_(payload) {',
-        "  const passcode = String(payload.passcode || '');",
-        '  if (passcode !== ADMIN_PASSCODE) {',
-        "    return jsonResponse_({ status: 'error', code: 'UNAUTHORIZED', message: 'รหัสผ่านสำหรับอาจารย์ไม่ถูกต้อง' });",
-        '  }',
-        '',
-        '  try {',
-        '    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);',
-        '    const sheet = ss.getSheetByName(SHEET_NAME);',
-        '    if (!sheet || sheet.getLastRow() <= 1) {',
-        '      return jsonResponse_({',
-        "        status: 'success',",
-        '        rows: [],',
-        "        fetchedAt: Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd HH:mm:ss')",
-        '      });',
-        '    }',
-        '',
-        '    const values = sheet.getDataRange().getValues();',
-        '    const headerRow = values[0].map(function(h) { return String(h).trim(); });',
-        '    const rows = [];',
-        '',
-        '    for (let r = 1; r < values.length; r++) {',
-        '      const raw = values[r];',
-        "      if (!raw[0] && !raw[1]) continue;",
-        '      const rec = {};',
-        '      for (let c = 0; c < HEADERS.length; c++) {',
-        '        const key = headerRow[c] || HEADERS[c];',
-        '        let val = raw[c];',
-        '        if (val instanceof Date) {',
-        "          val = Utilities.formatDate(val, 'Asia/Bangkok', 'yyyy-MM-dd HH:mm:ss');",
-        '        }',
-        '        rec[key] = val;',
-        '      }',
-        '      rows.push(rec);',
-        '    }',
-        '',
-        '    return jsonResponse_({',
-        "      status: 'success',",
-        '      rows: rows,',
-        "      fetchedAt: Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd HH:mm:ss')",
-        '    });',
-        '  } catch (err) {',
-        "    return jsonResponse_({ status: 'error', message: err && err.message ? err.message : String(err) });",
-        '  }',
-        '}',
-        '',
-        'function handleSubmitEvaluation_(payload) {',
-        '  const lock = LockService.getScriptLock();',
-        '  try {',
-        '    lock.waitLock(15000);',
-        '    if (payload.pdpaConsent !== true) {',
-        "      return jsonResponse_({ status: 'error', message: 'ต้องได้รับความยินยอม PDPA ก่อนบันทึกข้อมูล' });",
-        '    }',
-        "    const gender = String(payload.gender || '').trim();",
-        '    if (ALLOWED_GENDERS.indexOf(gender) === -1) {',
-        "      return jsonResponse_({ status: 'error', message: 'ข้อมูลเพศไม่ถูกต้อง' });",
-        '    }',
-        '    const age = Number(payload.age);',
-        '    if (!Number.isInteger(age) || age < 10 || age > 100) {',
-        "      return jsonResponse_({ status: 'error', message: 'ข้อมูลอายุไม่ถูกต้อง' });",
-        '    }',
-        "    const studentYear = String(payload.studentYear || '').trim();",
-        '    if (ALLOWED_YEARS.indexOf(studentYear) === -1) {',
-        "      return jsonResponse_({ status: 'error', message: 'ข้อมูลชั้นปีไม่ถูกต้อง' });",
-        '    }',
-        "    let studentYearDetail = '';",
-        "    if (studentYear === 'อื่นๆ') {",
-        "      const rawDetail = String(payload.studentYearDetail || '').trim();",
-        '      if (!rawDetail) {',
-        "        return jsonResponse_({ status: 'error', message: 'กรุณาระบุรายละเอียดชั้นปีเพิ่มเติม' });",
-        '      }',
-        '      studentYearDetail = sanitizeCell_(rawDetail.slice(0, 100));',
-        '    }',
-        '',
-        '    const rawAnswers = payload.rawAnswers || {};',
-        '    const itemScores = [];',
-        '    for (let i = 1; i <= 20; i++) {',
-        '      const choice = Number(rawAnswers[String(i)] !== undefined ? rawAnswers[String(i)] : rawAnswers[i]);',
-        '      if (!Number.isInteger(choice) || choice < 1 || choice > 4) {',
-        "        return jsonResponse_({ status: 'error', message: 'คำตอบข้อที่ ' + i + ' ไม่ถูกต้อง' });",
-        '      }',
-        '      itemScores.push(REVERSE_ITEMS[i] ? (5 - choice) : choice);',
-        '    }',
-        '',
-        '    const scoreEmotional = sumSlice_(itemScores, 0, 10);',
-        '    const scoreEncouragement = sumSlice_(itemScores, 10, 15);',
-        '    const scoreCoping = sumSlice_(itemScores, 15, 20);',
-        '    const scoreTotal = scoreEmotional + scoreEncouragement + scoreCoping;',
-        '',
-        '    const isAnonymous = Boolean(payload.isAnonymous);',
-        "    const rawName = isAnonymous ? 'Anonymous' : String(payload.respondentName || '').trim();",
-        "    const safeName = sanitizeCell_(rawName || 'Anonymous');",
-        '    const submissionId = sanitizeCell_(String(payload.submissionId || Utilities.getUuid()).trim());',
-        '',
-        '    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);',
-        '    let sheet = ss.getSheetByName(SHEET_NAME);',
-        '    if (!sheet) sheet = ss.insertSheet(SHEET_NAME);',
-        '    ensureHeaders_(sheet);',
-        '',
-        '    const lastRow = sheet.getLastRow();',
-        '    if (lastRow > 1) {',
-        '      const checkStart = Math.max(2, lastRow - 300);',
-        '      const existingIds = sheet.getRange(checkStart, 1, lastRow - checkStart + 1, 1).getValues();',
-        '      for (let r = 0; r < existingIds.length; r++) {',
-        '        if (String(existingIds[r][0]) === submissionId) {',
-        "          return jsonResponse_({ status: 'success', duplicate: true, submissionId: submissionId });",
-        '        }',
-        '      }',
-        '    }',
-        '',
-        "    const submittedAt = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd HH:mm:ss');",
-        '    const rowData = [',
-        '      submissionId, submittedAt, \'CONSENTED\', isAnonymous, safeName,',
-        '      gender, age, studentYear, studentYearDetail,',
-        '      scoreEmotional, evalLevel_(scoreEmotional, 27, 34),',
-        '      scoreEncouragement, evalLevel_(scoreEncouragement, 14, 19),',
-        '      scoreCoping, evalLevel_(scoreCoping, 13, 18),',
-        '      scoreTotal, evalLevel_(scoreTotal, 55, 69)',
-        '    ].concat(itemScores);',
-        '',
-        '    sheet.appendRow(rowData);',
-        "    return jsonResponse_({ status: 'success', duplicate: false, submissionId: submissionId, submittedAt: submittedAt });",
-        '  } catch (err) {',
-        "    return jsonResponse_({ status: 'error', message: err && err.message ? err.message : String(err) });",
-        '  } finally {',
-        '    try { lock.releaseLock(); } catch (ignore) {}',
-        '  }',
-        '}',
-        '',
-        'function sumSlice_(arr, s, e) { let t = 0; for (let i = s; i < e; i++) t += arr[i]; return t; }',
-        "function evalLevel_(sc, minN, maxN) { return sc < minN ? 'ต่ำกว่าเกณฑ์ปกติ' : (sc > maxN ? 'สูงกว่าเกณฑ์ปกติ' : 'เกณฑ์ปกติ'); }",
-        "function sanitizeCell_(v) { const s = String(v || '').trim(); return /^[=+\\-@\\t\\r]/.test(s) ? \"'\" + s : s; }",
-        'function jsonResponse_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }'
-      ].join('\n');
 
       // Official Threshold Helpers
       function evalLevelLabel(score, minN, maxN) {
@@ -2034,11 +1741,6 @@
       // Modals
       const studentModal = document.getElementById('student-modal');
       const btnCloseStudent = document.getElementById('btn-close-student');
-      const codegsModal = document.getElementById('codegs-modal');
-      const codegsTextarea = document.getElementById('codegs-textarea');
-      const btnCopyCodegs = document.getElementById('btn-copy-codegs');
-
-      codegsTextarea.value = UNIFIED_CODE_GS;
 
       // Password Visibility Toggle
       btnTogglePass.addEventListener('click', function () {
@@ -2887,47 +2589,17 @@
 
       function closeModals() {
         studentModal.classList.remove('open');
-        codegsModal.classList.remove('open');
         document.body.classList.remove('modal-open');
       }
 
       btnCloseStudent.addEventListener('click', closeModals);
-      document.getElementById('btn-close-codegs').addEventListener('click', closeModals);
-      document.getElementById('btn-login-codegs').addEventListener('click', function () {
-        codegsModal.classList.add('open');
-        document.body.classList.add('modal-open');
-      });
-      document.getElementById('btn-dash-codegs').addEventListener('click', function () {
-        codegsModal.classList.add('open');
-        document.body.classList.add('modal-open');
-      });
 
-      [studentModal, codegsModal].forEach(function (m) {
-        m.addEventListener('click', function (e) {
-          if (e.target === m) closeModals();
-        });
+      studentModal.addEventListener('click', function (e) {
+        if (e.target === studentModal) closeModals();
       });
 
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') closeModals();
-      });
-
-      btnCopyCodegs.addEventListener('click', async function () {
-        const text = codegsTextarea.value;
-        let ok = false;
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(text);
-            ok = true;
-          }
-        } catch (err) { ok = false; }
-        if (!ok) {
-          codegsTextarea.focus();
-          codegsTextarea.select();
-          try { ok = document.execCommand('copy'); } catch (err2) { ok = false; }
-        }
-        btnCopyCodegs.textContent = ok ? 'คัดลอกเรียบร้อยแล้ว!' : 'เลือกโค้ดแล้ว กด Ctrl+C เพื่อคัดลอก';
-        setTimeout(function () { btnCopyCodegs.textContent = 'คัดลอกโค้ด Code.gs'; }, 2200);
       });
 
       // CSV Export (UTF-8 with BOM for Thai Excel compatibility)
