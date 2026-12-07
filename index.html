@@ -1,0 +1,2913 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ระบบติดตามและวิเคราะห์ความเข้มแข็งทางใจ (RQ Instructor Dashboard)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --muted: #475569;
+      --brand: #0f766e;
+      --brand-hover: #115e59;
+      --brand-soft: #f0fdfa;
+      --brand-border: #99f6e4;
+      --brand-ink: #ffffff;
+      --focus: #0d9488;
+
+      --high-ink: #065f46;
+      --high-bg: #ecfdf5;
+      --high-border: #a7f3d0;
+      --high-bar: #10b981;
+
+      --normal-ink: #075985;
+      --normal-bg: #f0f9ff;
+      --normal-border: #bae6fd;
+      --normal-bar: #0284c7;
+
+      --low-ink: #92400e;
+      --low-bg: #fffbeb;
+      --low-border: #fde68a;
+      --low-bar: #d97706;
+
+      --error-ink: #b91c1c;
+      --error-bg: #fef2f2;
+      --error-border: #fecaca;
+
+      --sample-ink: #6d28d9;
+      --sample-bg: #f5f3ff;
+      --sample-border: #ddd6fe;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.07), 0 4px 12px rgba(15, 23, 42, 0.04);
+
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+
+      --font-body: 'Sarabun', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+      --font-heading: 'Prompt', 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: 15.5px;
+      line-height: 1.6;
+      color: var(--ink);
+      background-color: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-heading);
+      margin-top: 0;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: var(--font-heading);
+      font-size: 0.92rem;
+      font-weight: 500;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      font-size: 0.83rem;
+      padding: 6px 12px;
+    }
+
+    .btn-lg {
+      font-size: 0.98rem;
+      padding: 12px 22px;
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: var(--brand-ink);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--brand-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: #94a3b8;
+    }
+
+    .btn-sample {
+      background: var(--sample-bg);
+      color: var(--sample-ink);
+      border-color: var(--sample-border);
+    }
+
+    .btn-sample:hover:not(:disabled) {
+      background: #ede9fe;
+    }
+
+    .btn-outline-brand {
+      background: var(--brand-soft);
+      color: var(--brand);
+      border-color: var(--brand-border);
+    }
+
+    .btn-outline-brand:hover:not(:disabled) {
+      background: #ccfbf1;
+    }
+
+    /* Views */
+    .app-view {
+      display: none;
+    }
+
+    .app-view.active {
+      display: block;
+    }
+
+    /* Login Gate */
+    .login-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-6) var(--space-4);
+    }
+
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      max-width: 480px;
+      width: 100%;
+      padding: var(--space-8);
+    }
+
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+
+    .login-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      color: var(--brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .login-card h1 {
+      font-size: 1.38rem;
+      margin-bottom: 2px;
+    }
+
+    .login-sub {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .login-desc {
+      font-size: 0.93rem;
+      color: var(--muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: var(--space-6);
+    }
+
+    .field-label {
+      display: block;
+      font-family: var(--font-heading);
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .passcode-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-control {
+      width: 100%;
+      font-family: var(--font-body);
+      font-size: 0.96rem;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--ink);
+      background: var(--surface);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-control:focus {
+      outline: none;
+      border-color: var(--focus);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16);
+    }
+
+    .passcode-toggle {
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: var(--font-heading);
+      font-size: 0.8rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    .passcode-toggle:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .login-alert {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-ink);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .login-alert.visible {
+      display: block;
+    }
+
+    .divider-or {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin: var(--space-4) 0;
+    }
+
+    .divider-or::before,
+    .divider-or::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .login-footer-tools {
+      margin-top: var(--space-6);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    /* Dashboard Top Header */
+    .dash-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dash-header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px var(--space-6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+    }
+
+    .dash-title-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+
+    .dash-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .dash-subtitle {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .source-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-family: var(--font-heading);
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .source-live {
+      background: var(--high-bg);
+      color: var(--high-ink);
+      border-color: var(--high-border);
+    }
+
+    .source-sample {
+      background: var(--sample-bg);
+      color: var(--sample-ink);
+      border-color: var(--sample-border);
+    }
+
+    .dash-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Sample Mode Warning Banner */
+    .sample-banner {
+      display: none;
+      background: var(--sample-bg);
+      border-bottom: 1px solid var(--sample-border);
+      color: var(--sample-ink);
+      font-size: 0.88rem;
+      padding: 8px var(--space-6);
+    }
+
+    .sample-banner.visible {
+      display: block;
+    }
+
+    .sample-banner-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Main Container */
+    .dash-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: var(--space-6) var(--space-4) 56px;
+    }
+
+    @media (min-width: 768px) {
+      .dash-container {
+        padding: var(--space-6) var(--space-6) 64px;
+      }
+    }
+
+    /* Filter Panel */
+    .filter-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: var(--space-4) var(--space-6);
+      margin-bottom: var(--space-6);
+    }
+
+    .filter-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: var(--space-3);
+      flex-wrap: wrap;
+    }
+
+    .filter-heading {
+      font-family: var(--font-heading);
+      font-size: 0.96rem;
+      font-weight: 600;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-count-pill {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--brand);
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .filter-field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .select-control,
+    .filter-input {
+      width: 100%;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .select-control:focus,
+    .filter-input:focus {
+      outline: none;
+      border-color: var(--focus);
+      box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.15);
+    }
+
+    .age-range-pair {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 6px;
+      align-items: center;
+    }
+
+    /* KPI Stat Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--brand);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 18px 20px;
+    }
+
+    .kpi-card.kpi-high { border-top-color: var(--high-bar); }
+    .kpi-card.kpi-normal { border-top-color: var(--normal-bar); }
+    .kpi-card.kpi-low { border-top-color: var(--low-bar); }
+
+    .kpi-label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 0 0 6px 0;
+    }
+
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-value {
+      font-family: var(--font-heading);
+      font-size: 1.85rem;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-unit {
+      font-size: 0.86rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .kpi-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 8px 0 0 0;
+    }
+
+    /* Empty State */
+    .empty-state-card {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 48px 24px;
+      text-align: center;
+      margin-bottom: var(--space-6);
+    }
+
+    .empty-state-card.visible {
+      display: block;
+    }
+
+    .empty-state-card h3 {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+
+    .empty-state-card p {
+      color: var(--muted);
+      max-width: 520px;
+      margin: 0 auto 20px;
+    }
+
+    /* Charts Grid */
+    .charts-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+      margin-bottom: var(--space-6);
+    }
+
+    @media (min-width: 960px) {
+      .charts-grid-2 {
+        grid-template-columns: 1.15fr 0.85fr;
+      }
+      .charts-grid-2.equal {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chart-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .chart-card-title {
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin: 0 0 2px 0;
+    }
+
+    .chart-card-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 285px;
+    }
+
+    .segmented-switch {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      font-family: var(--font-heading);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 4px 10px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--brand);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Section Card (20 Items & Directory Table) */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 22px 24px;
+      margin-bottom: var(--space-6);
+    }
+
+    .section-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: var(--space-4);
+      flex-wrap: wrap;
+    }
+
+    .section-card-header h2 {
+      font-size: 1.1rem;
+      margin: 0 0 2px 0;
+    }
+
+    .section-card-header p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* 20-Item Analysis List */
+    .items-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 920px) {
+      .items-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .item-stat-row {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-stat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .item-q-title {
+      font-size: 0.91rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .item-tags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 3px;
+    }
+
+    .mini-tag {
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: var(--muted);
+    }
+
+    .mini-tag.rev {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .item-avg-box {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .item-avg-num {
+      font-family: var(--font-heading);
+      font-size: 1.1rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .item-bar-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .item-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .item-stat-foot {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Data Table */
+    .table-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      min-width: 960px;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .data-table th {
+      background: var(--surface-subtle);
+      font-family: var(--font-heading);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .data-table th:hover {
+      color: var(--ink);
+      background: #eef2f6;
+    }
+
+    .data-table tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .num-cell {
+      text-align: right !important;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-family: var(--font-heading);
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-high {
+      background: var(--high-bg);
+      color: var(--high-ink);
+      border-color: var(--high-border);
+    }
+
+    .badge-normal {
+      background: var(--normal-bg);
+      color: var(--normal-ink);
+      border-color: var(--normal-border);
+    }
+
+    .badge-low {
+      background: var(--low-bg);
+      color: var(--low-ink);
+      border-color: var(--low-border);
+    }
+
+    .anon-chip {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .pagination-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    /* Modals (Student Detail & Code.gs Setup) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 100;
+      padding: var(--space-4);
+      overflow-y: auto;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      max-width: 880px;
+      width: 100%;
+      margin: 24px auto;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.22);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.15rem;
+      margin: 0;
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: #e2e8f0;
+      color: var(--ink);
+    }
+
+    .modal-body {
+      padding: 24px;
+    }
+
+    /* Individual Detail Modal Layout */
+    .detail-top-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 700px) {
+      .detail-top-grid {
+        grid-template-columns: 1fr 270px;
+      }
+    }
+
+    .detail-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .meta-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .meta-box span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .meta-box strong {
+      font-size: 0.96rem;
+      color: var(--ink);
+    }
+
+    .detail-dim-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    .detail-items-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+
+    .detail-items-table th,
+    .detail-items-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .detail-items-table th {
+      background: var(--surface-subtle);
+      font-family: var(--font-heading);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .code-area {
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      resize: vertical;
+    }
+
+    .mono-chip {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      background: #e2e8f0;
+      padding: 2px 6px;
+      border-radius: 4px;
+      word-break: break-all;
+    }
+
+    .steps-list {
+      margin: 0 0 16px 0;
+      padding-left: 20px;
+      font-size: 0.91rem;
+    }
+
+    .steps-list li + li {
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- VIEW 1: INSTRUCTOR LOGIN GATE -->
+  <section id="view-login" class="app-view active" aria-labelledby="login-title">
+    <div class="login-shell">
+      <div class="login-card">
+        <div class="login-brand">
+          <div class="login-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3v18h18"></path>
+              <path d="M18 17V9"></path>
+              <path d="M13 17V5"></path>
+              <path d="M8 17v-3"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 id="login-title">RQ Analytics Dashboard</h1>
+            <p class="login-sub">ระบบติดตามความเข้มแข็งทางใจสำหรับอาจารย์และผู้ดูแล</p>
+          </div>
+        </div>
+
+        <p class="login-desc">
+          เชื่อมต่อข้อมูลจาก Google Sheet (แท็บ <strong>evaluations</strong>) แบบปลอดภัยผ่าน Google Apps Script โดยไม่ต้องเปิดเผยไฟล์ข้อมูลส่วนบุคคลสู่สาธารณะ
+        </p>
+
+        <form id="login-form" novalidate>
+          <div style="margin-bottom: 16px;">
+            <label for="passcode-input" class="field-label">รหัสผ่านเข้าใช้งานสำหรับอาจารย์ (Admin Passcode)</label>
+            <div class="passcode-wrap">
+              <input
+                type="password"
+                id="passcode-input"
+                class="input-control"
+                placeholder="กรอกรหัสผ่านผู้ดูแลระบบ"
+                autocomplete="current-password"
+                required
+              >
+              <button type="button" id="btn-toggle-pass" class="passcode-toggle">แสดง</button>
+            </div>
+            <div id="login-error" class="login-alert" role="alert"></div>
+          </div>
+
+          <button type="submit" id="btn-login-submit" class="btn btn-primary btn-lg">
+            เข้าสู่ระบบและดึงข้อมูลจาก Google Sheet
+          </button>
+        </form>
+
+        <div class="divider-or">หรือทดสอบระบบก่อนมีข้อมูลจริง</div>
+
+        <button type="button" id="btn-preview-sample" class="btn btn-sample btn-lg">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          ทดลองดูตัวอย่าง Dashboard (ข้อมูลจำลอง)
+        </button>
+
+        <div class="login-footer-tools">
+          <span>ต้องอัปเดต <code>Code.gs</code> เพื่อรองรับการดึงข้อมูลครั้งแรก</span>
+          <button type="button" id="btn-login-codegs" class="btn btn-secondary btn-sm">
+            ดูโค้ด Code.gs ชุดรองรับ Dashboard
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: MAIN INTERACTIVE DASHBOARD -->
+  <section id="view-dashboard" class="app-view" aria-label="หน้ากระดานวิเคราะห์ผล RQ">
+    <header class="dash-header">
+      <div class="dash-header-inner">
+        <div class="dash-title-group">
+          <div>
+            <h1 class="dash-title">Dashboard ติดตามความเข้มแข็งทางใจ (RQ)</h1>
+            <p id="last-sync-text" class="dash-subtitle">อัปเดตข้อมูลล่าสุด: -</p>
+          </div>
+          <span id="data-source-badge" class="source-badge source-live">ข้อมูลจริงจาก Google Sheet</span>
+        </div>
+
+        <div class="dash-header-actions">
+          <button type="button" id="btn-refresh-live" class="btn btn-outline-brand btn-sm">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+            ดึงข้อมูลล่าสุด
+          </button>
+          <button type="button" id="btn-export-csv" class="btn btn-secondary btn-sm">
+            ส่งออก CSV (ตามตัวกรอง)
+          </button>
+          <button type="button" id="btn-dash-codegs" class="btn btn-secondary btn-sm">
+            โค้ด Code.gs
+          </button>
+          <button type="button" id="btn-logout" class="btn btn-secondary btn-sm">
+            ออกจากระบบ
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Prominent Sample Data Caption Banner -->
+    <div id="sample-mode-banner" class="sample-banner" role="status">
+      <div class="sample-banner-inner">
+        <span>
+          <strong>โหมดข้อมูลจำลอง (Sample Data):</strong> ข้อมูลที่แสดงอยู่เป็นชุดข้อมูลจำลองเพื่อใช้ทดสอบตัวกรองและกราฟเท่านั้น ไม่ใช่ข้อมูลจริงของนิสิต
+        </span>
+        <button type="button" id="btn-switch-to-login" class="btn btn-secondary btn-sm">
+          สลับไปเชื่อมต่อข้อมูลจริง
+        </button>
+      </div>
+    </div>
+
+    <main class="dash-container">
+      <!-- FILTER PANEL (7 DIMENSIONS) -->
+      <section class="filter-card" aria-label="ตัวกรองข้อมูลหลายมิติ">
+        <div class="filter-top-bar">
+          <h2 class="filter-heading">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+            </svg>
+            ตัวกรองวิเคราะห์ข้อมูลหลายมิติ
+            <span id="filtered-count-pill" class="filter-count-pill">แสดง 0 จาก 0 รายการ</span>
+          </h2>
+          <button type="button" id="btn-reset-filters" class="btn btn-secondary btn-sm">
+            ล้างตัวกรองทั้งหมด
+          </button>
+        </div>
+
+        <div class="filter-grid">
+          <div class="filter-field">
+            <label for="f-date-start">ตั้งแต่วันที่</label>
+            <input type="date" id="f-date-start" class="filter-input">
+          </div>
+
+          <div class="filter-field">
+            <label for="f-date-end">ถึงวันที่</label>
+            <input type="date" id="f-date-end" class="filter-input">
+          </div>
+
+          <div class="filter-field">
+            <label for="f-year">ชั้นปี</label>
+            <select id="f-year" class="select-control">
+              <option value="ALL">ทุกชั้นปี</option>
+              <option value="ปี4">ปี4</option>
+              <option value="ปี5">ปี5</option>
+              <option value="ปี6">ปี6</option>
+              <option value="อื่นๆ">อื่นๆ</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label for="f-gender">เพศ</label>
+            <select id="f-gender" class="select-control">
+              <option value="ALL">ทุกเพศ</option>
+              <option value="ชาย">ชาย</option>
+              <option value="หญิง">หญิง</option>
+              <option value="ไม่ระบุ">ไม่ระบุ</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label for="f-age-min">ช่วงอายุ (ปี)</label>
+            <div class="age-range-pair">
+              <input type="number" id="f-age-min" class="filter-input" placeholder="ต่ำสุด" min="10" max="100">
+              <span>–</span>
+              <input type="number" id="f-age-max" class="filter-input" placeholder="สูงสุด" min="10" max="100">
+            </div>
+          </div>
+
+          <div class="filter-field">
+            <label for="f-level">ระดับพลังสุขภาพจิต / การเฝ้าระวัง</label>
+            <select id="f-level" class="select-control">
+              <option value="ALL">ทุกระดับผลการประเมิน</option>
+              <option value="TOTAL_LOW">คะแนนรวม: ต่ำกว่าเกณฑ์ปกติ (&lt; 55)</option>
+              <option value="TOTAL_NORMAL">คะแนนรวม: เกณฑ์ปกติ (55–69)</option>
+              <option value="TOTAL_HIGH">คะแนนรวม: สูงกว่าเกณฑ์ปกติ (&gt; 69)</option>
+              <option value="ANY_DIM_LOW">มีด้านใดด้านหนึ่งต่ำกว่าเกณฑ์</option>
+              <option value="EMO_LOW">ด้านอารมณ์ (อึด) ต่ำกว่าเกณฑ์ (&lt; 27)</option>
+              <option value="ENC_LOW">ด้านกำลังใจ (ฮึด) ต่ำกว่าเกณฑ์ (&lt; 14)</option>
+              <option value="COP_LOW">ด้านจัดการปัญหา (สู้) ต่ำกว่าเกณฑ์ (&lt; 13)</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label for="f-anon">รูปแบบการระบุตัวตน</label>
+            <select id="f-anon" class="select-control">
+              <option value="ALL">ทั้งหมด (ระบุชื่อ + Anonymous)</option>
+              <option value="NAMED">เฉพาะผู้ระบุชื่อ</option>
+              <option value="ANON">เฉพาะไม่ระบุตัวตน (Anonymous)</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label for="f-search">ค้นหาชื่อ / รหัส / ชั้นปีอื่นๆ</label>
+            <input type="search" id="f-search" class="filter-input" placeholder="พิมพ์คำค้นหา...">
+          </div>
+        </div>
+      </section>
+
+      <!-- ZONE 1: KPI STAT CARDS -->
+      <section class="kpi-grid" aria-label="ตัวชี้วัดภาพรวม">
+        <article class="kpi-card">
+          <p class="kpi-label">จำนวนผู้ทำแบบประเมิน</p>
+          <div class="kpi-value-row">
+            <span id="kpi-total-count" class="kpi-value">0</span>
+            <span class="kpi-unit">รายการ</span>
+          </div>
+          <p id="kpi-anon-sub" class="kpi-sub">ระบุชื่อ 0 • Anonymous 0</p>
+        </article>
+
+        <article class="kpi-card kpi-normal">
+          <p class="kpi-label">คะแนนรวมเฉลี่ย (Mean RQ)</p>
+          <div class="kpi-value-row">
+            <span id="kpi-avg-total" class="kpi-value">0.0</span>
+            <span class="kpi-unit">/ 80 คะแนน</span>
+          </div>
+          <p id="kpi-sd-sub" class="kpi-sub">เกณฑ์ปกติ 55–69 • SD: 0.0</p>
+        </article>
+
+        <article class="kpi-card kpi-high">
+          <p class="kpi-label">อยู่ในเกณฑ์ปกติ – ดีเยี่ยม</p>
+          <div class="kpi-value-row">
+            <span id="kpi-pass-pct" class="kpi-value">0%</span>
+            <span id="kpi-pass-count" class="kpi-unit">(0 คน)</span>
+          </div>
+          <p id="kpi-high-sub" class="kpi-sub">สูงกว่าเกณฑ์ปกติ 0 คน</p>
+        </article>
+
+        <article class="kpi-card kpi-low">
+          <p class="kpi-label">กลุ่มเฝ้าระวัง (คะแนนรวม &lt; 55)</p>
+          <div class="kpi-value-row">
+            <span id="kpi-low-total-count" class="kpi-value">0</span>
+            <span id="kpi-low-total-pct" class="kpi-unit">คน (0%)</span>
+          </div>
+          <p class="kpi-sub">ควรส่งเสริมความเข้มแข็งทางใจภาพรวม</p>
+        </article>
+
+        <article class="kpi-card kpi-low">
+          <p class="kpi-label">ต่ำกว่าเกณฑ์อย่างน้อย 1 ด้าน</p>
+          <div class="kpi-value-row">
+            <span id="kpi-any-low-count" class="kpi-value">0</span>
+            <span id="kpi-any-low-pct" class="kpi-unit">คน (0%)</span>
+          </div>
+          <p id="kpi-weakest-dim" class="kpi-sub">ด้านที่พบน้อยกว่าเกณฑ์มากที่สุด: -</p>
+        </article>
+      </section>
+
+      <!-- EMPTY STATE WHEN NO RECORDS MATCH -->
+      <div id="empty-state" class="empty-state-card">
+        <h3 id="empty-state-title">ไม่พบข้อมูลที่ตรงกับเงื่อนไขตัวกรอง</h3>
+        <p id="empty-state-desc">ลองปรับเปลี่ยนช่วงวันที่ ชั้นปี หรือกดล้างตัวกรองทั้งหมดเพื่อดูข้อมูลทั้งหมด</p>
+        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+          <button type="button" id="btn-empty-reset" class="btn btn-secondary">ล้างตัวกรองทั้งหมด</button>
+          <button type="button" id="btn-empty-sample" class="btn btn-sample" style="display: none;">ทดลองดูข้อมูลจำลอง (Sample Data)</button>
+        </div>
+      </div>
+
+      <!-- ANALYTICS CONTENT WRAPPER -->
+      <div id="analytics-content">
+        <!-- ZONE 2A: DISTRIBUTION & RADAR -->
+        <div class="charts-grid-2">
+          <article class="chart-card">
+            <div class="chart-card-header">
+              <div>
+                <h3 class="chart-card-title">สัดส่วนระดับผลประเมินภาพรวมและรายองค์ประกอบ (%)</h3>
+                <p class="chart-card-sub">เปรียบเทียบสัดส่วนผู้ที่ได้ระดับ ต่ำกว่าเกณฑ์ปกติ / เกณฑ์ปกติ / สูงกว่าเกณฑ์ปกติ</p>
+              </div>
+            </div>
+            <div class="chart-box">
+              <canvas id="chart-stacked"></canvas>
+            </div>
+          </article>
+
+          <article class="chart-card">
+            <div class="chart-card-header">
+              <div>
+                <h3 class="chart-card-title">สมดุลคะแนนเฉลี่ย 3 ด้าน (% ของคะแนนเต็ม)</h3>
+                <p class="chart-card-sub">เทียบค่าเฉลี่ยของกลุ่มที่กรอง กับเส้นเกณฑ์ปกติขั้นต่ำของกรมสุขภาพจิต</p>
+              </div>
+            </div>
+            <div class="chart-box">
+              <canvas id="chart-radar"></canvas>
+            </div>
+          </article>
+        </div>
+
+        <!-- ZONE 2B: DEMOGRAPHIC COMPARISON & TIME TREND -->
+        <div class="charts-grid-2 equal">
+          <article class="chart-card">
+            <div class="chart-card-header">
+              <div>
+                <h3 class="chart-card-title">เปรียบเทียบคะแนนเฉลี่ยแยกตามกลุ่มประชากร (% คะแนนเต็ม)</h3>
+                <p class="chart-card-sub">เปรียบเทียบอึด • ฮึด • สู้ และภาพรวม แยกตามมิติที่เลือก</p>
+              </div>
+              <div class="segmented-switch" role="tablist" aria-label="เลือกมิติเปรียบเทียบ">
+                <button type="button" class="seg-btn active" data-group-by="student_year">ตามชั้นปี</button>
+                <button type="button" class="seg-btn" data-group-by="gender">ตามเพศ</button>
+                <button type="button" class="seg-btn" data-group-by="age_band">ตามช่วงอายุ</button>
+              </div>
+            </div>
+            <div class="chart-box">
+              <canvas id="chart-group"></canvas>
+            </div>
+          </article>
+
+          <article class="chart-card">
+            <div class="chart-card-header">
+              <div>
+                <h3 class="chart-card-title">แนวโน้มการทำแบบประเมินและคะแนนรวมเฉลี่ยรายวัน</h3>
+                <p class="chart-card-sub">จำนวนผู้ส่งแบบประเมิน (แท่ง) และค่าเฉลี่ยคะแนนรวมเต็ม 80 (เส้น)</p>
+              </div>
+            </div>
+            <div class="chart-box">
+              <canvas id="chart-trend"></canvas>
+            </div>
+          </article>
+        </div>
+
+        <!-- ZONE 3: 20-QUESTION ITEM ANALYSIS -->
+        <section class="section-card" aria-labelledby="items-section-title">
+          <div class="section-card-header">
+            <div>
+              <h2 id="items-section-title">วิเคราะห์เจาะลึกรายข้อคำถาม (20 ข้อ • คะแนนแปลงทิศทางแล้ว 1.00–4.00)</h2>
+              <p>ค่ายิ่งใกล้ 4.00 หมายถึงมีความเข้มแข็งทางใจในประเด็นนั้นสูง (สามารถเรียงจากน้อยไปมากเพื่อค้นหาประเด็นเปราะบางของนิสิต)</p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <select id="item-cat-filter" class="select-control" style="width: auto;">
+                <option value="ALL">ทุกองค์ประกอบ (20 ข้อ)</option>
+                <option value="emotional">1. ความทนทานทางอารมณ์ (ข้อ 1–10)</option>
+                <option value="encouragement">2. กำลังใจ (ข้อ 11–15)</option>
+                <option value="coping">3. การจัดการกับปัญหา (ข้อ 16–20)</option>
+              </select>
+              <select id="item-sort-order" class="select-control" style="width: auto;">
+                <option value="ASC_SCORE">เรียงคะแนนเฉลี่ย: น้อยสุด → มากสุด (จุดควรเสริม)</option>
+                <option value="DESC_SCORE">เรียงคะแนนเฉลี่ย: มากสุด → น้อยสุด (จุดแข็ง)</option>
+                <option value="Q_NUM">เรียงตามลำดับข้อคำถาม (ข้อ 1 → 20)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="items-analysis-grid" class="items-grid"></div>
+        </section>
+
+        <!-- ZONE 4: RESPONDENT DIRECTORY TABLE -->
+        <section class="section-card" aria-labelledby="table-section-title">
+          <div class="section-card-header">
+            <div>
+              <h2 id="table-section-title">ตารางรายการผลการประเมินรายบุคคล</h2>
+              <p>คลิกหัวตารางเพื่อเรียงลำดับ หรือคลิกปุ่ม "ดูโปรไฟล์" เพื่อดูกราฟและคะแนนรายข้อครบทั้ง 20 ข้อ</p>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th data-sort="submitted_at">วัน-เวลาที่ส่ง ↕</th>
+                  <th data-sort="respondent_name">ชื่อผู้ประเมิน ↕</th>
+                  <th data-sort="gender">เพศ ↕</th>
+                  <th data-sort="age" class="num-cell">อายุ ↕</th>
+                  <th data-sort="student_year">ชั้นปี ↕</th>
+                  <th data-sort="score_emotional" class="num-cell">อึด (40) ↕</th>
+                  <th data-sort="score_encouragement" class="num-cell">ฮึด (20) ↕</th>
+                  <th data-sort="score_coping" class="num-cell">สู้ (20) ↕</th>
+                  <th data-sort="score_total" class="num-cell">รวม (80) ↕</th>
+                  <th data-sort="level_total">ผลการประเมินภาพรวม ↕</th>
+                  <th>รายละเอียด</th>
+                </tr>
+              </thead>
+              <tbody id="respondent-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="pagination-bar">
+            <span id="table-page-info">แสดง 0–0 จาก 0 รายการ</span>
+            <div style="display: flex; gap: 8px;">
+              <button type="button" id="btn-page-prev" class="btn btn-secondary btn-sm">ก่อนหน้า</button>
+              <button type="button" id="btn-page-next" class="btn btn-secondary btn-sm">ถัดไป</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </section>
+
+  <!-- MODAL 1: INDIVIDUAL STUDENT PROFILE DRILL-DOWN -->
+  <div id="student-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="student-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="student-modal-title">โปรไฟล์ผลการประเมินรายบุคคล</h2>
+        <button type="button" id="btn-close-student" class="modal-close" aria-label="ปิดหน้าต่าง">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-top-grid">
+          <div>
+            <div id="detail-meta-grid" class="detail-meta-grid"></div>
+            <div id="detail-dim-cards" class="detail-dim-cards"></div>
+          </div>
+          <div style="border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+            <strong style="font-size: 0.88rem; margin-bottom: 6px;">สมดุลพลังสุขภาพจิต 3 ด้าน (%)</strong>
+            <div style="position: relative; width: 235px; height: 215px;">
+              <canvas id="detail-radar-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div id="detail-advice-box" style="background: var(--surface-subtle); border: 1px solid var(--border); border-left: 4px solid var(--brand); border-radius: var(--radius-sm); padding: 12px 16px; margin-bottom: 18px; font-size: 0.91rem;"></div>
+
+        <h3 style="font-size: 1rem; margin-bottom: 8px;">คะแนนรายข้อทั้ง 20 ข้อ (หลังแปลงทิศทางคะแนน 1–4)</h3>
+        <div class="table-scroll" style="max-height: 300px; overflow-y: auto;">
+          <table class="detail-items-table" style="min-width: 520px;">
+            <thead>
+              <tr>
+                <th>ข้อ</th>
+                <th>ด้าน</th>
+                <th>ข้อคำถาม</th>
+                <th class="num-cell">คะแนนที่ได้ (เต็ม 4)</th>
+              </tr>
+            </thead>
+            <tbody id="detail-items-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: UNIFIED CODE.GS FOR GOOGLE APPS SCRIPT -->
+  <div id="codegs-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="codegs-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="codegs-modal-title">โค้ด Code.gs ชุดสมบูรณ์ (รองรับทั้งส่งแบบประเมิน &amp; ดึงข้อมูล Dashboard)</h2>
+        <button type="button" id="btn-close-codegs" class="modal-close" aria-label="ปิดหน้าต่าง">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="background: var(--surface-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 16px; margin-bottom: 14px; font-size: 0.88rem;">
+          <div><strong>Spreadsheet ID:</strong> <span class="mono-chip">15KK8I-jbjIGj1absxHN6tmQ23HL65Q0pn4K4jY4HQ5M</span></div>
+          <div style="margin-top: 4px;"><strong>Sheet Name:</strong> <span class="mono-chip">evaluations</span> • <strong>รหัสผ่านอาจารย์เริ่มต้น:</strong> <span class="mono-chip">phichitmec</span></div>
+        </div>
+
+        <ol class="steps-list">
+          <li>คัดลอกโค้ดด้านล่างไปวางทับในไฟล์ <strong>Code.gs</strong> โปรเจกต์เดียวกับระบบส่งแบบประเมิน (โค้ดนี้รวมทั้งฟังก์ชันรับข้อมูลจากนิสิต 37 คอลัมน์ และฟังก์ชันตรวจสอบรหัสผ่านดึงข้อมูลเข้า Dashboard ไว้ด้วยกันแล้ว)</li>
+          <li>กดบันทึก แล้วไปที่ <strong>Deploy &gt; Manage deployments &gt; กดไอคอนดินสอ (Edit) &gt; Version: New version</strong> (ตั้งค่า Who has access เป็น <strong>Anyone</strong>) แล้วกด Deploy</li>
+          <li>เมื่ออัปเดตแล้ว คุณสามารถนำไฟล์ Dashboard นี้ไปขึ้น GitHub Pages (เช่นโฟลเดอร์ <code>/admin/</code> หรือแยก Repository) แล้วใช้รหัสผ่าน <code>phichitmec</code> เข้าดูข้อมูลจริงได้ทันที</li>
+        </ol>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">
+          <strong>โค้ด Code.gs ฉบับเต็ม:</strong>
+          <button type="button" id="btn-copy-codegs" class="btn btn-primary btn-sm">คัดลอกโค้ด Code.gs</button>
+        </div>
+        <textarea id="codegs-textarea" class="code-area" rows="15" readonly></textarea>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const GAS_CONFIG = {
+        spreadsheetId: '15KK8I-jbjIGj1absxHN6tmQ23HL65Q0pn4K4jY4HQ5M',
+        sheetName: 'evaluations',
+        webAppUrl: 'https://script.google.com/macros/s/AKfycbyxnutRPQBbh5n9QcSrEHEXkjWcuXNR4IinFK_Qi4l4pURiqAZAFIyQ3Lu3CDT_w0NA/exec'
+      };
+
+      const QUESTIONS = [
+        { id: 1, cat: 'emotional', catName: 'อึด (อารมณ์)', text: 'เรื่องไม่สบายใจเล็กน้อยทำให้ฉันว้าวุ่นใจนั่งไม่ติด', reverse: true },
+        { id: 2, cat: 'emotional', catName: 'อึด (อารมณ์)', text: 'ฉันไม่ใส่ใจคนที่หัวเราะเยาะฉัน', reverse: false },
+        { id: 3, cat: 'emotional', catName: 'อึด (อารมณ์)', text: 'เมื่อฉันทำผิดพลาดหรือเสียหาย ฉันยอมรับผิดหรือผลที่ตามมา', reverse: false },
+        { id: 4, cat: 'emotional', catName: 'อึด (อารมณ์)', text: 'ฉันเคยยอมทนลำบากเพื่ออนาคตที่ดีขึ้น', reverse: false },
+        { id: 5, cat: 'emotional', catName: 'อึด (อารมณ์)', text: 'เวลาทุกข์ใจมากๆ ฉันเจ็บป่วยไม่สบาย', reverse: true },
+        { id: 6, cat: 'emotional', catName: 'อึด (อารมณ์)', text: 'ฉันสอนและเตือนตัวเอง', reverse: false },
+        { id: 7, cat: 'emotional', catName: 'อึด (อารมณ์)', text: 'ความยากลำบากทำให้ฉันแกร่งขึ้น', reverse: false },
+        { id: 8, cat: 'emotional', catName: 'อึด (อารมณ์)', text: 'ฉันไม่จดจำเรื่องเลวร้ายในอดีต', reverse: false },
+        { id: 9, cat: 'emotional', catName: 'อึด (อารมณ์)', text: 'ถึงแม้ปัญหาจะหนักหนาเพียงใดชีวิตฉันก็ไม่เลวร้ายไปหมด', reverse: false },
+        { id: 10, cat: 'emotional', catName: 'อึด (อารมณ์)', text: 'เมื่อมีเรื่องหนักใจ ฉันมีคนปรับทุกข์ด้วย', reverse: false },
+        { id: 11, cat: 'encouragement', catName: 'ฮึด (กำลังใจ)', text: 'จากประสบการณ์ที่ผ่านมาทำให้ฉันมั่นใจว่าจะแก้ปัญหาต่างๆ ที่ผ่านเข้ามาในชีวิตได้', reverse: false },
+        { id: 12, cat: 'encouragement', catName: 'ฮึด (กำลังใจ)', text: 'ฉันมีครอบครัวและคนใกล้ชิดเป็นกำลังใจ', reverse: false },
+        { id: 13, cat: 'encouragement', catName: 'ฮึด (กำลังใจ)', text: 'ฉันมีแผนการที่จะทำให้ชีวิตก้าวไปข้างหน้า', reverse: false },
+        { id: 14, cat: 'encouragement', catName: 'ฮึด (กำลังใจ)', text: 'เมื่อมีปัญหาวิกฤตเกิดขึ้น ฉันรู้สึกว่าตัวเองไร้ความสามารถ', reverse: true },
+        { id: 15, cat: 'encouragement', catName: 'ฮึด (กำลังใจ)', text: 'เป็นเรื่องยากสำหรับฉันที่จะทำให้ชีวิตดีขึ้น', reverse: true },
+        { id: 16, cat: 'coping', catName: 'สู้ (จัดการปัญหา)', text: 'ฉันอยากหนีไปให้พ้น หากมีปัญหาหนักหนาต้องรับผิดชอบ', reverse: true },
+        { id: 17, cat: 'coping', catName: 'สู้ (จัดการปัญหา)', text: 'การแก้ไขปัญหาทำให้ฉันมีประสบการณ์มากขึ้น', reverse: false },
+        { id: 18, cat: 'coping', catName: 'สู้ (จัดการปัญหา)', text: 'ในการพูดคุย ฉันหาเหตุผลที่ทุกคนยอมรับหรือเห็นด้วยกับฉันได้', reverse: false },
+        { id: 19, cat: 'coping', catName: 'สู้ (จัดการปัญหา)', text: 'ฉันเตรียมหาทางออกไว้ หากปัญหาร้ายแรงกว่าที่คิด', reverse: false },
+        { id: 20, cat: 'coping', catName: 'สู้ (จัดการปัญหา)', text: 'ฉันชอบฟังความคิดเห็นที่แตกต่างจากฉัน', reverse: false }
+      ];
+
+      const UNIFIED_CODE_GS = [
+        '/**',
+        ' * Backend ฉบับสมบูรณ์: ระบบแบบประเมินความเข้มแข็งทางใจ (RQ) + Instructor Dashboard',
+        ' * เชื่อมต่อ Google Sheet แท็บ evaluations (37 คอลัมน์: A-AK)',
+        ' */',
+        "const SPREADSHEET_ID = '15KK8I-jbjIGj1absxHN6tmQ23HL65Q0pn4K4jY4HQ5M';",
+        "const SHEET_NAME = 'evaluations';",
+        "const ADMIN_PASSCODE = 'phichitmec';",
+        "const ALLOWED_GENDERS = ['ชาย', 'หญิง', 'ไม่ระบุ'];",
+        "const ALLOWED_YEARS = ['ปี4', 'ปี5', 'ปี6', 'อื่นๆ'];",
+        'const REVERSE_ITEMS = { 1: true, 5: true, 14: true, 15: true, 16: true };',
+        '',
+        'const HEADERS = [',
+        "  'submission_id', 'submitted_at', 'pdpa_consent', 'is_anonymous',",
+        "  'respondent_name', 'gender', 'age', 'student_year', 'student_year_detail',",
+        "  'score_emotional', 'level_emotional',",
+        "  'score_encouragement', 'level_encouragement',",
+        "  'score_coping', 'level_coping',",
+        "  'score_total', 'level_total',",
+        "  'q01_score', 'q02_score', 'q03_score', 'q04_score', 'q05_score',",
+        "  'q06_score', 'q07_score', 'q08_score', 'q09_score', 'q10_score',",
+        "  'q11_score', 'q12_score', 'q13_score', 'q14_score', 'q15_score',",
+        "  'q16_score', 'q17_score', 'q18_score', 'q19_score', 'q20_score'",
+        '];',
+        '',
+        'function initialSetup() {',
+        '  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);',
+        '  let sheet = ss.getSheetByName(SHEET_NAME);',
+        '  if (!sheet) sheet = ss.insertSheet(SHEET_NAME);',
+        '  sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);',
+        "  sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold').setBackground('#f0fdfa');",
+        '  sheet.setFrozenRows(1);',
+        '}',
+        '',
+        'function ensureHeaders_(sheet) {',
+        '  const lastRow = sheet.getLastRow();',
+        '  const lastCol = sheet.getLastColumn();',
+        '  if (lastRow === 0 || (lastRow === 1 && lastCol !== HEADERS.length)) {',
+        '    sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);',
+        "    sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold').setBackground('#f0fdfa');",
+        '    sheet.setFrozenRows(1);',
+        '  }',
+        '}',
+        '',
+        'function doGet() {',
+        '  return jsonResponse_({',
+        "    status: 'ok',",
+        "    service: 'RQ Assessment & Instructor Dashboard API',",
+        '    sheet: SHEET_NAME,',
+        "    timestamp: Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd HH:mm:ss')",
+        '  });',
+        '}',
+        '',
+        'function doPost(e) {',
+        '  if (!e || !e.postData || !e.postData.contents) {',
+        "    return jsonResponse_({ status: 'error', message: 'ไม่พบข้อมูลที่ส่งมา (Empty payload)' });",
+        '  }',
+        '',
+        '  let payload;',
+        '  try {',
+        '    payload = JSON.parse(e.postData.contents);',
+        '  } catch (parseErr) {',
+        "    return jsonResponse_({ status: 'error', message: 'รูปแบบ JSON ไม่ถูกต้อง' });",
+        '  }',
+        '',
+        '  // 1) กรณีอาจารย์ดึงข้อมูลเข้า Dashboard',
+        "  if (payload.action === 'fetch_dashboard') {",
+        '    return handleFetchDashboard_(payload);',
+        '  }',
+        '',
+        '  // 2) กรณีนิสิตส่งคำตอบแบบประเมิน',
+        '  return handleSubmitEvaluation_(payload);',
+        '}',
+        '',
+        'function handleFetchDashboard_(payload) {',
+        "  const passcode = String(payload.passcode || '');",
+        '  if (passcode !== ADMIN_PASSCODE) {',
+        "    return jsonResponse_({ status: 'error', code: 'UNAUTHORIZED', message: 'รหัสผ่านสำหรับอาจารย์ไม่ถูกต้อง' });",
+        '  }',
+        '',
+        '  try {',
+        '    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);',
+        '    const sheet = ss.getSheetByName(SHEET_NAME);',
+        '    if (!sheet || sheet.getLastRow() <= 1) {',
+        '      return jsonResponse_({',
+        "        status: 'success',",
+        '        rows: [],',
+        "        fetchedAt: Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd HH:mm:ss')",
+        '      });',
+        '    }',
+        '',
+        '    const values = sheet.getDataRange().getValues();',
+        '    const headerRow = values[0].map(function(h) { return String(h).trim(); });',
+        '    const rows = [];',
+        '',
+        '    for (let r = 1; r < values.length; r++) {',
+        '      const raw = values[r];',
+        "      if (!raw[0] && !raw[1]) continue;",
+        '      const rec = {};',
+        '      for (let c = 0; c < HEADERS.length; c++) {',
+        '        const key = headerRow[c] || HEADERS[c];',
+        '        let val = raw[c];',
+        '        if (val instanceof Date) {',
+        "          val = Utilities.formatDate(val, 'Asia/Bangkok', 'yyyy-MM-dd HH:mm:ss');",
+        '        }',
+        '        rec[key] = val;',
+        '      }',
+        '      rows.push(rec);',
+        '    }',
+        '',
+        '    return jsonResponse_({',
+        "      status: 'success',",
+        '      rows: rows,',
+        "      fetchedAt: Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd HH:mm:ss')",
+        '    });',
+        '  } catch (err) {',
+        "    return jsonResponse_({ status: 'error', message: err && err.message ? err.message : String(err) });",
+        '  }',
+        '}',
+        '',
+        'function handleSubmitEvaluation_(payload) {',
+        '  const lock = LockService.getScriptLock();',
+        '  try {',
+        '    lock.waitLock(15000);',
+        '    if (payload.pdpaConsent !== true) {',
+        "      return jsonResponse_({ status: 'error', message: 'ต้องได้รับความยินยอม PDPA ก่อนบันทึกข้อมูล' });",
+        '    }',
+        "    const gender = String(payload.gender || '').trim();",
+        '    if (ALLOWED_GENDERS.indexOf(gender) === -1) {',
+        "      return jsonResponse_({ status: 'error', message: 'ข้อมูลเพศไม่ถูกต้อง' });",
+        '    }',
+        '    const age = Number(payload.age);',
+        '    if (!Number.isInteger(age) || age < 10 || age > 100) {',
+        "      return jsonResponse_({ status: 'error', message: 'ข้อมูลอายุไม่ถูกต้อง' });",
+        '    }',
+        "    const studentYear = String(payload.studentYear || '').trim();",
+        '    if (ALLOWED_YEARS.indexOf(studentYear) === -1) {',
+        "      return jsonResponse_({ status: 'error', message: 'ข้อมูลชั้นปีไม่ถูกต้อง' });",
+        '    }',
+        "    let studentYearDetail = '';",
+        "    if (studentYear === 'อื่นๆ') {",
+        "      const rawDetail = String(payload.studentYearDetail || '').trim();",
+        '      if (!rawDetail) {',
+        "        return jsonResponse_({ status: 'error', message: 'กรุณาระบุรายละเอียดชั้นปีเพิ่มเติม' });",
+        '      }',
+        '      studentYearDetail = sanitizeCell_(rawDetail.slice(0, 100));',
+        '    }',
+        '',
+        '    const rawAnswers = payload.rawAnswers || {};',
+        '    const itemScores = [];',
+        '    for (let i = 1; i <= 20; i++) {',
+        '      const choice = Number(rawAnswers[String(i)] !== undefined ? rawAnswers[String(i)] : rawAnswers[i]);',
+        '      if (!Number.isInteger(choice) || choice < 1 || choice > 4) {',
+        "        return jsonResponse_({ status: 'error', message: 'คำตอบข้อที่ ' + i + ' ไม่ถูกต้อง' });",
+        '      }',
+        '      itemScores.push(REVERSE_ITEMS[i] ? (5 - choice) : choice);',
+        '    }',
+        '',
+        '    const scoreEmotional = sumSlice_(itemScores, 0, 10);',
+        '    const scoreEncouragement = sumSlice_(itemScores, 10, 15);',
+        '    const scoreCoping = sumSlice_(itemScores, 15, 20);',
+        '    const scoreTotal = scoreEmotional + scoreEncouragement + scoreCoping;',
+        '',
+        '    const isAnonymous = Boolean(payload.isAnonymous);',
+        "    const rawName = isAnonymous ? 'Anonymous' : String(payload.respondentName || '').trim();",
+        "    const safeName = sanitizeCell_(rawName || 'Anonymous');",
+        '    const submissionId = sanitizeCell_(String(payload.submissionId || Utilities.getUuid()).trim());',
+        '',
+        '    const ss = SpreadsheetApp.openById(SPREADSHEET_ID);',
+        '    let sheet = ss.getSheetByName(SHEET_NAME);',
+        '    if (!sheet) sheet = ss.insertSheet(SHEET_NAME);',
+        '    ensureHeaders_(sheet);',
+        '',
+        '    const lastRow = sheet.getLastRow();',
+        '    if (lastRow > 1) {',
+        '      const checkStart = Math.max(2, lastRow - 300);',
+        '      const existingIds = sheet.getRange(checkStart, 1, lastRow - checkStart + 1, 1).getValues();',
+        '      for (let r = 0; r < existingIds.length; r++) {',
+        '        if (String(existingIds[r][0]) === submissionId) {',
+        "          return jsonResponse_({ status: 'success', duplicate: true, submissionId: submissionId });",
+        '        }',
+        '      }',
+        '    }',
+        '',
+        "    const submittedAt = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyy-MM-dd HH:mm:ss');",
+        '    const rowData = [',
+        '      submissionId, submittedAt, \'CONSENTED\', isAnonymous, safeName,',
+        '      gender, age, studentYear, studentYearDetail,',
+        '      scoreEmotional, evalLevel_(scoreEmotional, 27, 34),',
+        '      scoreEncouragement, evalLevel_(scoreEncouragement, 14, 19),',
+        '      scoreCoping, evalLevel_(scoreCoping, 13, 18),',
+        '      scoreTotal, evalLevel_(scoreTotal, 55, 69)',
+        '    ].concat(itemScores);',
+        '',
+        '    sheet.appendRow(rowData);',
+        "    return jsonResponse_({ status: 'success', duplicate: false, submissionId: submissionId, submittedAt: submittedAt });",
+        '  } catch (err) {',
+        "    return jsonResponse_({ status: 'error', message: err && err.message ? err.message : String(err) });",
+        '  } finally {',
+        '    try { lock.releaseLock(); } catch (ignore) {}',
+        '  }',
+        '}',
+        '',
+        'function sumSlice_(arr, s, e) { let t = 0; for (let i = s; i < e; i++) t += arr[i]; return t; }',
+        "function evalLevel_(sc, minN, maxN) { return sc < minN ? 'ต่ำกว่าเกณฑ์ปกติ' : (sc > maxN ? 'สูงกว่าเกณฑ์ปกติ' : 'เกณฑ์ปกติ'); }",
+        "function sanitizeCell_(v) { const s = String(v || '').trim(); return /^[=+\\-@\\t\\r]/.test(s) ? \"'\" + s : s; }",
+        'function jsonResponse_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }'
+      ].join('\n');
+
+      // Official Threshold Helpers
+      function evalLevelLabel(score, minN, maxN) {
+        if (score < minN) return 'ต่ำกว่าเกณฑ์ปกติ';
+        if (score > maxN) return 'สูงกว่าเกณฑ์ปกติ';
+        return 'เกณฑ์ปกติ';
+      }
+
+      function levelKeyFromLabel(label, score, minN, maxN) {
+        if (typeof score === 'number') {
+          if (score < minN) return 'low';
+          if (score > maxN) return 'high';
+          return 'normal';
+        }
+        const s = String(label || '');
+        if (s.indexOf('ต่ำกว่า') !== -1) return 'low';
+        if (s.indexOf('สูงกว่า') !== -1) return 'high';
+        return 'normal';
+      }
+
+      // Deterministic Sample Dataset Generator (Clearly labeled Sample Data for Preview Mode)
+      function buildSampleDataset() {
+        const specs = [
+          { d: '2026-11-18 09:15:10', name: 'กิตติภพ วัฒนากูล', anon: false, g: 'ชาย', age: 21, yr: 'ปี4', det: '', base: [3,3,4,3,3,3,3,3,3,3, 3,4,3,3,3, 3,3,3,3,4] },
+          { d: '2026-11-18 10:22:45', name: 'Anonymous', anon: true, g: 'หญิง', age: 22, yr: 'ปี5', det: '', base: [2,2,3,3,2,2,3,2,2,2, 2,3,2,2,2, 2,3,2,2,3] },
+          { d: '2026-11-18 13:40:12', name: 'พิมพ์ชนก รัตนโชติ', anon: false, g: 'หญิง', age: 23, yr: 'ปี6', det: '', base: [4,4,4,4,3,4,4,3,4,4, 4,4,4,4,4, 4,4,3,4,4] },
+          { d: '2026-11-19 08:50:30', name: 'Anonymous', anon: true, g: 'ชาย', age: 22, yr: 'ปี5', det: '', base: [1,2,2,3,2,2,2,2,2,2, 2,2,2,1,2, 2,2,2,2,2] },
+          { d: '2026-11-19 11:05:19', name: 'ธนภัทร ศรีสุวรรณ', anon: false, g: 'ชาย', age: 21, yr: 'ปี4', det: '', base: [3,3,3,3,3,3,3,2,3,3, 3,3,3,3,3, 3,3,3,3,3] },
+          { d: '2026-11-19 15:18:04', name: 'ณัฐณิชา เจริญผล', anon: false, g: 'หญิง', age: 24, yr: 'ปี6', det: '', base: [2,3,3,3,2,3,3,2,3,3, 2,3,3,2,2, 3,3,3,3,3] },
+          { d: '2026-11-20 09:30:00', name: 'Anonymous', anon: true, g: 'ไม่ระบุ', age: 23, yr: 'ปี6', det: '', base: [2,2,3,2,1,2,2,2,2,3, 2,3,2,2,2, 2,2,2,2,3] },
+          { d: '2026-11-20 14:12:33', name: 'ปุณยวีร์ อินทร์แก้ว', anon: false, g: 'หญิง', age: 20, yr: 'อื่นๆ', det: 'ปี 3', base: [3,3,3,4,3,3,3,3,3,4, 3,4,3,3,3, 3,4,3,3,4] },
+          { d: '2026-11-20 16:45:10', name: 'ศุภณัฐ ทองดี', anon: false, g: 'ชาย', age: 22, yr: 'ปี5', det: '', base: [3,4,3,4,3,4,4,3,4,4, 4,4,4,3,4, 4,4,4,3,4] },
+          { d: '2026-11-21 10:11:22', name: 'Anonymous', anon: true, g: 'หญิง', age: 21, yr: 'ปี4', det: '', base: [2,2,3,3,2,3,3,2,2,2, 3,3,3,2,2, 3,3,2,3,3] },
+          { d: '2026-11-21 13:29:50', name: 'วรัญญา พงษ์ไพบูลย์', anon: false, g: 'หญิง', age: 23, yr: 'ปี6', det: '', base: [3,3,4,3,3,3,4,3,3,4, 3,4,4,3,3, 3,4,3,4,4] },
+          { d: '2026-11-21 17:02:15', name: 'เจษฎาภรณ์ สายชล', anon: false, g: 'ชาย', age: 26, yr: 'อื่นๆ', det: 'บัณฑิตศึกษา', base: [4,3,4,4,3,4,4,3,4,3, 4,4,4,3,4, 3,4,4,4,4] },
+          { d: '2026-11-22 09:05:44', name: 'Anonymous', anon: true, g: 'หญิง', age: 22, yr: 'ปี5', det: '', base: [1,2,2,2,1,2,2,2,2,2, 2,2,2,2,1, 1,2,2,2,2] },
+          { d: '2026-11-22 11:48:09', name: 'ชญานิศ วงศ์สวัสดิ์', anon: false, g: 'หญิง', age: 21, yr: 'ปี4', det: '', base: [3,3,3,3,3,3,3,3,3,3, 3,3,3,3,3, 3,3,3,3,3] },
+          { d: '2026-11-22 14:55:27', name: 'ภาคิน เลิศวิทยา', anon: false, g: 'ชาย', age: 24, yr: 'ปี6', det: '', base: [2,3,3,3,2,3,3,3,3,3, 2,3,2,2,2, 3,3,3,3,3] },
+          { d: '2026-11-23 10:20:00', name: 'Anonymous', anon: true, g: 'ไม่ระบุ', age: 21, yr: 'ปี4', det: '', base: [3,2,3,3,2,3,3,2,3,3, 3,3,3,2,3, 2,3,2,2,3] },
+          { d: '2026-11-23 13:15:41', name: 'อภิชญา นาคสุวรรณ', anon: false, g: 'หญิง', age: 22, yr: 'ปี5', det: '', base: [4,3,4,4,4,4,4,3,4,4, 4,4,4,4,4, 4,4,4,4,4] },
+          { d: '2026-11-23 15:40:18', name: 'ธีรภัทร มณีรัตน์', anon: false, g: 'ชาย', age: 23, yr: 'ปี6', det: '', base: [2,2,3,3,2,2,3,2,2,3, 3,3,3,3,2, 2,2,2,2,3] },
+          { d: '2026-11-24 09:12:05', name: 'กัญญาพัชร สุขเกษม', anon: false, g: 'หญิง', age: 25, yr: 'อื่นๆ', det: 'ศิษย์เก่า', base: [3,3,4,3,3,4,3,3,3,4, 4,4,3,3,3, 3,4,3,4,3] },
+          { d: '2026-11-24 11:33:52', name: 'Anonymous', anon: true, g: 'ชาย', age: 23, yr: 'ปี6', det: '', base: [2,2,2,2,1,2,2,1,2,2, 2,3,2,1,2, 2,2,2,2,2] },
+          { d: '2026-11-24 14:27:19', name: 'สิรวิชญ์ บุญญฤทธิ์', anon: false, g: 'ชาย', age: 21, yr: 'ปี4', det: '', base: [3,3,3,4,3,3,4,3,3,3, 3,4,3,3,3, 3,3,3,3,4] },
+          { d: '2026-11-24 16:50:00', name: 'แพรวา จันทร์เพ็ญ', anon: false, g: 'หญิง', age: 22, yr: 'ปี5', det: '', base: [3,3,3,3,2,3,3,3,3,3, 3,4,3,2,3, 3,3,3,3,3] },
+          { d: '2026-11-25 09:45:30', name: 'Anonymous', anon: true, g: 'หญิง', age: 23, yr: 'ปี6', det: '', base: [2,3,3,3,2,2,3,2,3,3, 2,3,2,2,2, 2,3,2,2,2] },
+          { d: '2026-11-25 13:08:14', name: 'ภูริณัฐ เกียรติสกุล', anon: false, g: 'ชาย', age: 22, yr: 'ปี5', det: '', base: [3,4,4,4,3,3,4,3,4,4, 4,4,3,4,3, 4,4,3,4,4] }
+        ];
+
+        return specs.map(function (sp, idx) {
+          let emo = 0;
+          let enc = 0;
+          let cop = 0;
+          const qScores = {};
+          for (let i = 0; i < 20; i++) {
+            const val = sp.base[i];
+            const qNum = i + 1;
+            const key = 'q' + (qNum < 10 ? '0' + qNum : qNum) + '_score';
+            qScores[key] = val;
+            if (qNum <= 10) emo += val;
+            else if (qNum <= 15) enc += val;
+            else cop += val;
+          }
+          const tot = emo + enc + cop;
+          return Object.assign({
+            submission_id: 'sample-rq-' + (1001 + idx),
+            submitted_at: sp.d,
+            pdpa_consent: 'CONSENTED',
+            is_anonymous: sp.anon,
+            respondent_name: sp.anon ? 'Anonymous' : sp.name,
+            gender: sp.g,
+            age: sp.age,
+            student_year: sp.yr,
+            student_year_detail: sp.det,
+            score_emotional: emo,
+            level_emotional: evalLevelLabel(emo, 27, 34),
+            score_encouragement: enc,
+            level_encouragement: evalLevelLabel(enc, 14, 19),
+            score_coping: cop,
+            level_coping: evalLevelLabel(cop, 13, 18),
+            score_total: tot,
+            level_total: evalLevelLabel(tot, 55, 69)
+          }, qScores);
+        });
+      }
+
+      // Normalize any raw row from Google Sheet into a clean typed record
+      function normalizeRow(raw, idx) {
+        const qScores = {};
+        let calcEmo = 0;
+        let calcEnc = 0;
+        let calcCop = 0;
+
+        for (let i = 1; i <= 20; i++) {
+          const key = 'q' + (i < 10 ? '0' + i : i) + '_score';
+          let v = Number(raw[key]);
+          if (!Number.isFinite(v) || v < 1 || v > 4) v = 0;
+          qScores[key] = v;
+          if (i <= 10) calcEmo += v;
+          else if (i <= 15) calcEnc += v;
+          else calcCop += v;
+        }
+
+        const scoreEmo = Number(raw.score_emotional) || calcEmo;
+        const scoreEnc = Number(raw.score_encouragement) || calcEnc;
+        const scoreCop = Number(raw.score_coping) || calcCop;
+        const scoreTot = Number(raw.score_total) || (scoreEmo + scoreEnc + scoreCop);
+
+        const isAnon = raw.is_anonymous === true || String(raw.is_anonymous).toUpperCase() === 'TRUE';
+        const submittedStr = String(raw.submitted_at || '').trim();
+        const dateOnly = submittedStr.slice(0, 10);
+
+        return {
+          submission_id: String(raw.submission_id || ('row-' + (idx + 1))),
+          submitted_at: submittedStr,
+          date_only: /^\d{4}-\d{2}-\d{2}$/.test(dateOnly) ? dateOnly : '',
+          is_anonymous: isAnon,
+          respondent_name: isAnon ? 'Anonymous' : String(raw.respondent_name || 'ไม่ระบุชื่อ'),
+          gender: String(raw.gender || 'ไม่ระบุ').trim(),
+          age: Number(raw.age) || 0,
+          student_year: String(raw.student_year || '-').trim(),
+          student_year_detail: String(raw.student_year_detail || '').trim(),
+          score_emotional: scoreEmo,
+          level_emotional: String(raw.level_emotional || evalLevelLabel(scoreEmo, 27, 34)),
+          key_emotional: levelKeyFromLabel(raw.level_emotional, scoreEmo, 27, 34),
+          score_encouragement: scoreEnc,
+          level_encouragement: String(raw.level_encouragement || evalLevelLabel(scoreEnc, 14, 19)),
+          key_encouragement: levelKeyFromLabel(raw.level_encouragement, scoreEnc, 14, 19),
+          score_coping: scoreCop,
+          level_coping: String(raw.level_coping || evalLevelLabel(scoreCop, 13, 18)),
+          key_coping: levelKeyFromLabel(raw.level_coping, scoreCop, 13, 18),
+          score_total: scoreTot,
+          level_total: String(raw.level_total || evalLevelLabel(scoreTot, 55, 69)),
+          key_total: levelKeyFromLabel(raw.level_total, scoreTot, 55, 69),
+          qScores: qScores
+        };
+      }
+
+      // Application State
+      const state = {
+        mode: 'sample', // 'live' | 'sample'
+        savedPasscode: '',
+        allRecords: [],
+        filteredRecords: [],
+        fetchedAt: '-',
+        groupChartBy: 'student_year',
+        sortField: 'submitted_at',
+        sortDir: 'desc',
+        currentPage: 1,
+        pageSize: 10
+      };
+
+      const charts = {
+        stacked: null,
+        radar: null,
+        group: null,
+        trend: null,
+        detailRadar: null
+      };
+
+      // DOM Elements
+      const viewLogin = document.getElementById('view-login');
+      const viewDashboard = document.getElementById('view-dashboard');
+      const loginForm = document.getElementById('login-form');
+      const passcodeInput = document.getElementById('passcode-input');
+      const btnTogglePass = document.getElementById('btn-toggle-pass');
+      const loginError = document.getElementById('login-error');
+      const btnLoginSubmit = document.getElementById('btn-login-submit');
+      const btnPreviewSample = document.getElementById('btn-preview-sample');
+
+      const lastSyncText = document.getElementById('last-sync-text');
+      const dataSourceBadge = document.getElementById('data-source-badge');
+      const sampleModeBanner = document.getElementById('sample-mode-banner');
+      const btnRefreshLive = document.getElementById('btn-refresh-live');
+      const btnExportCsv = document.getElementById('btn-export-csv');
+      const btnLogout = document.getElementById('btn-logout');
+      const btnSwitchToLogin = document.getElementById('btn-switch-to-login');
+
+      // Filters
+      const fDateStart = document.getElementById('f-date-start');
+      const fDateEnd = document.getElementById('f-date-end');
+      const fYear = document.getElementById('f-year');
+      const fGender = document.getElementById('f-gender');
+      const fAgeMin = document.getElementById('f-age-min');
+      const fAgeMax = document.getElementById('f-age-max');
+      const fLevel = document.getElementById('f-level');
+      const fAnon = document.getElementById('f-anon');
+      const fSearch = document.getElementById('f-search');
+      const btnResetFilters = document.getElementById('btn-reset-filters');
+      const filteredCountPill = document.getElementById('filtered-count-pill');
+
+      const itemCatFilter = document.getElementById('item-cat-filter');
+      const itemSortOrder = document.getElementById('item-sort-order');
+
+      // Modals
+      const studentModal = document.getElementById('student-modal');
+      const btnCloseStudent = document.getElementById('btn-close-student');
+      const codegsModal = document.getElementById('codegs-modal');
+      const codegsTextarea = document.getElementById('codegs-textarea');
+      const btnCopyCodegs = document.getElementById('btn-copy-codegs');
+
+      codegsTextarea.value = UNIFIED_CODE_GS;
+
+      // Password Visibility Toggle
+      btnTogglePass.addEventListener('click', function () {
+        const isPass = passcodeInput.type === 'password';
+        passcodeInput.type = isPass ? 'text' : 'password';
+        btnTogglePass.textContent = isPass ? 'ซ่อน' : 'แสดง';
+      });
+
+      function showLoginError(msg) {
+        loginError.textContent = msg;
+        loginError.classList.add('visible');
+      }
+
+      function clearLoginError() {
+        loginError.textContent = '';
+        loginError.classList.remove('visible');
+      }
+
+      function switchView(target) {
+        viewLogin.classList.toggle('active', target === 'login');
+        viewDashboard.classList.toggle('active', target === 'dashboard');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Live Google Sheet Fetch via GAS POST
+      async function fetchLiveSheetData(passcode) {
+        const response = await fetch(GAS_CONFIG.webAppUrl, {
+          method: 'POST',
+          mode: 'cors',
+          redirect: 'follow',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify({
+            action: 'fetch_dashboard',
+            passcode: passcode
+          })
+        });
+
+        const rawText = await response.text();
+        let data = null;
+        try {
+          data = JSON.parse(rawText);
+        } catch (err) {
+          throw new Error('สคริปต์ GAS ยังไม่ได้อัปเดตให้รองรับ action "fetch_dashboard" (กดปุ่ม "ดูโค้ด Code.gs" ด้านล่างเพื่อนำไปอัปเดตก่อนใช้งาน)');
+        }
+
+        if (!data || data.status !== 'success') {
+          if (data && data.code === 'UNAUTHORIZED') {
+            throw new Error('รหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบรหัสผ่านสำหรับอาจารย์อีกครั้ง');
+          }
+          const detail = data && data.message ? data.message : 'กรุณาอัปเดตโค้ด Code.gs ชุดรองรับ Dashboard แล้ว Deploy เป็น New version';
+          throw new Error(detail);
+        }
+
+        return data;
+      }
+
+      loginForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        clearLoginError();
+        const pass = passcodeInput.value.trim();
+        if (!pass) {
+          showLoginError('กรุณากรอกรหัสผ่านสำหรับอาจารย์');
+          passcodeInput.focus();
+          return;
+        }
+
+        btnLoginSubmit.disabled = true;
+        btnPreviewSample.disabled = true;
+        const origLabel = btnLoginSubmit.textContent;
+        btnLoginSubmit.textContent = 'กำลังตรวจสอบรหัสผ่านและดึงข้อมูลจาก Google Sheet...';
+
+        try {
+          const result = await fetchLiveSheetData(pass);
+          state.mode = 'live';
+          state.savedPasscode = pass;
+          state.fetchedAt = result.fetchedAt || new Date().toLocaleString('th-TH');
+          state.allRecords = (result.rows || []).map(normalizeRow);
+          resetAllFilters(false);
+          updateModeHeaderUI();
+          switchView('dashboard');
+          applyFiltersAndRender();
+        } catch (err) {
+          showLoginError(err && err.message ? err.message : 'ไม่สามารถเชื่อมต่อ Google Apps Script ได้');
+        } finally {
+          btnLoginSubmit.disabled = false;
+          btnPreviewSample.disabled = false;
+          btnLoginSubmit.textContent = origLabel;
+        }
+      });
+
+      function enterSampleMode() {
+        clearLoginError();
+        state.mode = 'sample';
+        state.savedPasscode = '';
+        state.fetchedAt = 'ชุดข้อมูลจำลอง 24 รายการ';
+        state.allRecords = buildSampleDataset().map(normalizeRow);
+        resetAllFilters(false);
+        updateModeHeaderUI();
+        switchView('dashboard');
+        applyFiltersAndRender();
+      }
+
+      btnPreviewSample.addEventListener('click', enterSampleMode);
+      document.getElementById('btn-empty-sample').addEventListener('click', enterSampleMode);
+
+      btnRefreshLive.addEventListener('click', async function () {
+        if (state.mode === 'sample') {
+          state.allRecords = buildSampleDataset().map(normalizeRow);
+          applyFiltersAndRender();
+          return;
+        }
+        if (!state.savedPasscode) {
+          switchView('login');
+          return;
+        }
+        btnRefreshLive.disabled = true;
+        const prevHtml = btnRefreshLive.innerHTML;
+        btnRefreshLive.textContent = 'กำลังดึงข้อมูล...';
+        try {
+          const result = await fetchLiveSheetData(state.savedPasscode);
+          state.fetchedAt = result.fetchedAt || new Date().toLocaleString('th-TH');
+          state.allRecords = (result.rows || []).map(normalizeRow);
+          updateModeHeaderUI();
+          applyFiltersAndRender();
+        } catch (err) {
+          lastSyncText.textContent = 'ดึงข้อมูลไม่สำเร็จ: ' + (err.message || 'โปรดลองอีกครั้ง');
+        } finally {
+          btnRefreshLive.disabled = false;
+          btnRefreshLive.innerHTML = prevHtml;
+        }
+      });
+
+      function logoutToGate() {
+        state.savedPasscode = '';
+        passcodeInput.value = '';
+        clearLoginError();
+        switchView('login');
+      }
+
+      btnLogout.addEventListener('click', logoutToGate);
+      btnSwitchToLogin.addEventListener('click', logoutToGate);
+
+      function updateModeHeaderUI() {
+        if (state.mode === 'sample') {
+          dataSourceBadge.className = 'source-badge source-sample';
+          dataSourceBadge.textContent = 'โหมดข้อมูลจำลอง (Sample Data)';
+          sampleModeBanner.classList.add('visible');
+          lastSyncText.textContent = 'แหล่งข้อมูล: ข้อมูลจำลองเพื่อการทดสอบระบบ (24 รายการ)';
+          btnRefreshLive.style.display = 'none';
+        } else {
+          dataSourceBadge.className = 'source-badge source-live';
+          dataSourceBadge.textContent = 'ข้อมูลจริงจาก Google Sheet';
+          sampleModeBanner.classList.remove('visible');
+          lastSyncText.textContent = 'ดึงข้อมูลจากแท็บ evaluations ล่าสุด: ' + state.fetchedAt;
+          btnRefreshLive.style.display = 'inline-flex';
+        }
+      }
+
+      // Filtering Engine
+      function resetAllFilters(shouldRender) {
+        fDateStart.value = '';
+        fDateEnd.value = '';
+        fYear.value = 'ALL';
+        fGender.value = 'ALL';
+        fAgeMin.value = '';
+        fAgeMax.value = '';
+        fLevel.value = 'ALL';
+        fAnon.value = 'ALL';
+        fSearch.value = '';
+        state.currentPage = 1;
+        if (shouldRender !== false) {
+          applyFiltersAndRender();
+        }
+      }
+
+      btnResetFilters.addEventListener('click', function () { resetAllFilters(true); });
+      document.getElementById('btn-empty-reset').addEventListener('click', function () { resetAllFilters(true); });
+
+      [fDateStart, fDateEnd, fYear, fGender, fAgeMin, fAgeMax, fLevel, fAnon].forEach(function (el) {
+        el.addEventListener('change', function () {
+          state.currentPage = 1;
+          applyFiltersAndRender();
+        });
+      });
+
+      fSearch.addEventListener('input', function () {
+        state.currentPage = 1;
+        applyFiltersAndRender();
+      });
+
+      fAgeMin.addEventListener('input', function () { state.currentPage = 1; applyFiltersAndRender(); });
+      fAgeMax.addEventListener('input', function () { state.currentPage = 1; applyFiltersAndRender(); });
+
+      function applyFiltersAndRender() {
+        const dStart = fDateStart.value;
+        const dEnd = fDateEnd.value;
+        const yr = fYear.value;
+        const gen = fGender.value;
+        const minAge = fAgeMin.value !== '' ? Number(fAgeMin.value) : null;
+        const maxAge = fAgeMax.value !== '' ? Number(fAgeMax.value) : null;
+        const lvl = fLevel.value;
+        const anonMode = fAnon.value;
+        const q = fSearch.value.trim().toLowerCase();
+
+        state.filteredRecords = state.allRecords.filter(function (r) {
+          if (dStart && r.date_only && r.date_only < dStart) return false;
+          if (dEnd && r.date_only && r.date_only > dEnd) return false;
+          if (yr !== 'ALL' && r.student_year !== yr) return false;
+          if (gen !== 'ALL' && r.gender !== gen) return false;
+          if (minAge !== null && r.age < minAge) return false;
+          if (maxAge !== null && r.age > maxAge) return false;
+
+          if (lvl === 'TOTAL_LOW' && r.key_total !== 'low') return false;
+          if (lvl === 'TOTAL_NORMAL' && r.key_total !== 'normal') return false;
+          if (lvl === 'TOTAL_HIGH' && r.key_total !== 'high') return false;
+          if (lvl === 'ANY_DIM_LOW' && !(r.key_emotional === 'low' || r.key_encouragement === 'low' || r.key_coping === 'low')) return false;
+          if (lvl === 'EMO_LOW' && r.key_emotional !== 'low') return false;
+          if (lvl === 'ENC_LOW' && r.key_encouragement !== 'low') return false;
+          if (lvl === 'COP_LOW' && r.key_coping !== 'low') return false;
+
+          if (anonMode === 'NAMED' && r.is_anonymous) return false;
+          if (anonMode === 'ANON' && !r.is_anonymous) return false;
+
+          if (q) {
+            const hay = (r.respondent_name + ' ' + r.submission_id + ' ' + r.student_year + ' ' + r.student_year_detail).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        filteredCountPill.textContent = 'แสดง ' + state.filteredRecords.length + ' จาก ' + state.allRecords.length + ' รายการ';
+
+        renderKPIs();
+
+        const emptyCard = document.getElementById('empty-state');
+        const analyticsContent = document.getElementById('analytics-content');
+        const btnEmptySample = document.getElementById('btn-empty-sample');
+
+        if (state.filteredRecords.length === 0) {
+          emptyCard.classList.add('visible');
+          analyticsContent.style.display = 'none';
+          if (state.allRecords.length === 0 && state.mode === 'live') {
+            document.getElementById('empty-state-title').textContent = 'ยังไม่มีข้อมูลการประเมินในแท็บ evaluations บน Google Sheet';
+            document.getElementById('empty-state-desc').textContent = 'เมื่อนิสิตเริ่มส่งแบบประเมิน ข้อมูลจะปรากฏที่นี่โดยอัตโนมัติ หรือคุณสามารถกดปุ่มด้านล่างเพื่อทดลองดูตัวอย่าง Dashboard ด้วยข้อมูลจำลอง';
+            btnEmptySample.style.display = 'inline-flex';
+          } else {
+            document.getElementById('empty-state-title').textContent = 'ไม่พบข้อมูลที่ตรงกับเงื่อนไขตัวกรอง';
+            document.getElementById('empty-state-desc').textContent = 'ลองปรับเปลี่ยนช่วงวันที่ ชั้นปี เพศ หรือกดล้างตัวกรองทั้งหมด';
+            btnEmptySample.style.display = 'none';
+          }
+          return;
+        }
+
+        emptyCard.classList.remove('visible');
+        analyticsContent.style.display = 'block';
+
+        renderAllCharts();
+        renderItemAnalysis();
+        renderRespondentTable();
+      }
+
+      function mean(nums) {
+        if (!nums.length) return 0;
+        return nums.reduce(function (a, b) { return a + b; }, 0) / nums.length;
+      }
+
+      function stdDev(nums) {
+        if (nums.length < 2) return 0;
+        const m = mean(nums);
+        const variance = nums.reduce(function (acc, v) { return acc + Math.pow(v - m, 2); }, 0) / nums.length;
+        return Math.sqrt(variance);
+      }
+
+      function renderKPIs() {
+        const list = state.filteredRecords;
+        const n = list.length;
+
+        const anonCount = list.filter(function (r) { return r.is_anonymous; }).length;
+        const namedCount = n - anonCount;
+
+        document.getElementById('kpi-total-count').textContent = n.toLocaleString('th-TH');
+        document.getElementById('kpi-anon-sub').textContent = 'ระบุชื่อ ' + namedCount + ' • Anonymous ' + anonCount;
+
+        if (n === 0) {
+          document.getElementById('kpi-avg-total').textContent = '0.0';
+          document.getElementById('kpi-sd-sub').textContent = 'เกณฑ์ปกติ 55–69 • SD: 0.0';
+          document.getElementById('kpi-pass-pct').textContent = '0%';
+          document.getElementById('kpi-pass-count').textContent = '(0 คน)';
+          document.getElementById('kpi-high-sub').textContent = 'สูงกว่าเกณฑ์ปกติ 0 คน';
+          document.getElementById('kpi-low-total-count').textContent = '0';
+          document.getElementById('kpi-low-total-pct').textContent = 'คน (0%)';
+          document.getElementById('kpi-any-low-count').textContent = '0';
+          document.getElementById('kpi-any-low-pct').textContent = 'คน (0%)';
+          document.getElementById('kpi-weakest-dim').textContent = 'ด้านที่พบน้อยกว่าเกณฑ์มากที่สุด: -';
+          return;
+        }
+
+        const totals = list.map(function (r) { return r.score_total; });
+        const avgTot = mean(totals);
+        const sdTot = stdDev(totals);
+
+        const highCount = list.filter(function (r) { return r.key_total === 'high'; }).length;
+        const normalCount = list.filter(function (r) { return r.key_total === 'normal'; }).length;
+        const lowTotalCount = list.filter(function (r) { return r.key_total === 'low'; }).length;
+        const passCount = highCount + normalCount;
+
+        const emoLow = list.filter(function (r) { return r.key_emotional === 'low'; }).length;
+        const encLow = list.filter(function (r) { return r.key_encouragement === 'low'; }).length;
+        const copLow = list.filter(function (r) { return r.key_coping === 'low'; }).length;
+        const anyLow = list.filter(function (r) {
+          return r.key_emotional === 'low' || r.key_encouragement === 'low' || r.key_coping === 'low';
+        }).length;
+
+        const dimLowPairs = [
+          { name: 'อึด (อารมณ์)', count: emoLow },
+          { name: 'ฮึด (กำลังใจ)', count: encLow },
+          { name: 'สู้ (จัดการปัญหา)', count: copLow }
+        ].sort(function (a, b) { return b.count - a.count; });
+
+        document.getElementById('kpi-avg-total').textContent = avgTot.toFixed(1);
+        document.getElementById('kpi-sd-sub').textContent = 'เกณฑ์ปกติ 55–69 • SD: ' + sdTot.toFixed(1);
+
+        document.getElementById('kpi-pass-pct').textContent = Math.round((passCount / n) * 100) + '%';
+        document.getElementById('kpi-pass-count').textContent = '(' + passCount + ' คน)';
+        document.getElementById('kpi-high-sub').textContent = 'สูงกว่าเกณฑ์ปกติ ' + highCount + ' คน (' + Math.round((highCount / n) * 100) + '%)';
+
+        document.getElementById('kpi-low-total-count').textContent = String(lowTotalCount);
+        document.getElementById('kpi-low-total-pct').textContent = 'คน (' + Math.round((lowTotalCount / n) * 100) + '%)';
+
+        document.getElementById('kpi-any-low-count').textContent = String(anyLow);
+        document.getElementById('kpi-any-low-pct').textContent = 'คน (' + Math.round((anyLow / n) * 100) + '%)';
+        document.getElementById('kpi-weakest-dim').textContent = dimLowPairs[0].count > 0
+          ? 'พบมากสุด: ' + dimLowPairs[0].name + ' (' + dimLowPairs[0].count + ' คน)'
+          : 'ไม่มีผู้ต่ำกว่าเกณฑ์รายด้าน';
+      }
+
+      // Charts Rendering (Defensive Chart.js usage)
+      function renderAllCharts() {
+        if (typeof window.Chart === 'undefined') return;
+        window.Chart.defaults.font.family = "'Sarabun', sans-serif";
+        window.Chart.defaults.color = '#475569';
+
+        renderStackedChart();
+        renderRadarChart();
+        renderGroupComparisonChart();
+        renderTrendChart();
+      }
+
+      function renderStackedChart() {
+        const list = state.filteredRecords;
+        const n = list.length || 1;
+
+        function pctByKey(getter, targetKey) {
+          const cnt = list.filter(function (r) { return getter(r) === targetKey; }).length;
+          return Number(((cnt / n) * 100).toFixed(1));
+        }
+
+        const getters = [
+          function (r) { return r.key_total; },
+          function (r) { return r.key_emotional; },
+          function (r) { return r.key_encouragement; },
+          function (r) { return r.key_coping; }
+        ];
+
+        const lowData = getters.map(function (g) { return pctByKey(g, 'low'); });
+        const normData = getters.map(function (g) { return pctByKey(g, 'normal'); });
+        const highData = getters.map(function (g) { return pctByKey(g, 'high'); });
+
+        if (charts.stacked) charts.stacked.destroy();
+        charts.stacked = new window.Chart(document.getElementById('chart-stacked'), {
+          type: 'bar',
+          data: {
+            labels: ['ภาพรวม RQ', '1. อึด (อารมณ์)', '2. ฮึด (กำลังใจ)', '3. สู้ (จัดการปัญหา)'],
+            datasets: [
+              { label: 'ต่ำกว่าเกณฑ์ปกติ', data: lowData, backgroundColor: '#d97706', borderRadius: 4 },
+              { label: 'เกณฑ์ปกติ', data: normData, backgroundColor: '#0284c7', borderRadius: 4 },
+              { label: 'สูงกว่าเกณฑ์ปกติ', data: highData, backgroundColor: '#10b981', borderRadius: 4 }
+            ]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { stacked: true, max: 100, ticks: { callback: function (v) { return v + '%'; } } },
+              y: { stacked: true }
+            },
+            plugins: {
+              legend: { position: 'bottom' },
+              tooltip: {
+                callbacks: {
+                  label: function (ctx) { return ctx.dataset.label + ': ' + ctx.parsed.x + '%'; }
+                }
+              }
+            }
+          }
+        });
+      }
+
+      function renderRadarChart() {
+        const list = state.filteredRecords;
+        const avgEmoPct = Number(((mean(list.map(function (r) { return r.score_emotional; })) / 40) * 100).toFixed(1));
+        const avgEncPct = Number(((mean(list.map(function (r) { return r.score_encouragement; })) / 20) * 100).toFixed(1));
+        const avgCopPct = Number(((mean(list.map(function (r) { return r.score_coping; })) / 20) * 100).toFixed(1));
+
+        if (charts.radar) charts.radar.destroy();
+        charts.radar = new window.Chart(document.getElementById('chart-radar'), {
+          type: 'radar',
+          data: {
+            labels: ['อึด • ความทนทานทางอารมณ์', 'ฮึด • กำลังใจ', 'สู้ • การจัดการปัญหา'],
+            datasets: [
+              {
+                label: 'ค่าเฉลี่ยกลุ่มที่เลือก (%)',
+                data: [avgEmoPct, avgEncPct, avgCopPct],
+                backgroundColor: 'rgba(15, 118, 110, 0.22)',
+                borderColor: '#0f766e',
+                pointBackgroundColor: '#0f766e',
+                borderWidth: 2.5
+              },
+              {
+                label: 'เกณฑ์ปกติขั้นต่ำ (%)',
+                data: [67.5, 70.0, 65.0],
+                backgroundColor: 'transparent',
+                borderColor: '#64748b',
+                borderDash: [5, 5],
+                pointBackgroundColor: '#64748b',
+                borderWidth: 1.6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              r: {
+                min: 0,
+                max: 100,
+                ticks: { stepSize: 25, backdropColor: 'transparent' }
+              }
+            },
+            plugins: {
+              legend: { position: 'bottom' }
+            }
+          }
+        });
+      }
+
+      function renderGroupComparisonChart() {
+        const list = state.filteredRecords;
+        let groups = [];
+
+        if (state.groupChartBy === 'student_year') {
+          groups = ['ปี4', 'ปี5', 'ปี6', 'อื่นๆ'];
+        } else if (state.groupChartBy === 'gender') {
+          groups = ['ชาย', 'หญิง', 'ไม่ระบุ'];
+        } else {
+          groups = ['ต่ำกว่า 22 ปี', '22–23 ปี', '24 ปีขึ้นไป'];
+        }
+
+        function matchBucket(r, bucket) {
+          if (state.groupChartBy === 'student_year') return r.student_year === bucket;
+          if (state.groupChartBy === 'gender') return r.gender === bucket;
+          if (bucket === 'ต่ำกว่า 22 ปี') return r.age > 0 && r.age < 22;
+          if (bucket === '22–23 ปี') return r.age >= 22 && r.age <= 23;
+          return r.age >= 24;
+        }
+
+        const activeGroups = groups.filter(function (g) {
+          return list.some(function (r) { return matchBucket(r, g); });
+        });
+
+        const emoSeries = [];
+        const encSeries = [];
+        const copSeries = [];
+        const totSeries = [];
+
+        activeGroups.forEach(function (g) {
+          const sub = list.filter(function (r) { return matchBucket(r, g); });
+          emoSeries.push(Number(((mean(sub.map(function (x) { return x.score_emotional; })) / 40) * 100).toFixed(1)));
+          encSeries.push(Number(((mean(sub.map(function (x) { return x.score_encouragement; })) / 20) * 100).toFixed(1)));
+          copSeries.push(Number(((mean(sub.map(function (x) { return x.score_coping; })) / 20) * 100).toFixed(1)));
+          totSeries.push(Number(((mean(sub.map(function (x) { return x.score_total; })) / 80) * 100).toFixed(1)));
+        });
+
+        if (charts.group) charts.group.destroy();
+        charts.group = new window.Chart(document.getElementById('chart-group'), {
+          type: 'bar',
+          data: {
+            labels: activeGroups.map(function (g) {
+              const cnt = list.filter(function (r) { return matchBucket(r, g); }).length;
+              return g + ' (n=' + cnt + ')';
+            }),
+            datasets: [
+              { label: 'อึด (%)', data: emoSeries, backgroundColor: '#0d9488', borderRadius: 4 },
+              { label: 'ฮึด (%)', data: encSeries, backgroundColor: '#0284c7', borderRadius: 4 },
+              { label: 'สู้ (%)', data: copSeries, backgroundColor: '#6366f1', borderRadius: 4 },
+              { label: 'รวม RQ (%)', data: totSeries, backgroundColor: '#0f172a', borderRadius: 4 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, max: 100, ticks: { callback: function (v) { return v + '%'; } } }
+            },
+            plugins: {
+              legend: { position: 'bottom' }
+            }
+          }
+        });
+      }
+
+      Array.from(document.querySelectorAll('.seg-btn')).forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          Array.from(document.querySelectorAll('.seg-btn')).forEach(function (b) { b.classList.toggle('active', b === btn); });
+          state.groupChartBy = btn.getAttribute('data-group-by');
+          renderGroupComparisonChart();
+        });
+      });
+
+      function renderTrendChart() {
+        const byDate = {};
+        state.filteredRecords.forEach(function (r) {
+          const d = r.date_only || 'ไม่ระบุวันที่';
+          if (!byDate[d]) byDate[d] = [];
+          byDate[d].push(r.score_total);
+        });
+
+        const dates = Object.keys(byDate).sort();
+        const counts = dates.map(function (d) { return byDate[d].length; });
+        const avgScores = dates.map(function (d) { return Number(mean(byDate[d]).toFixed(1)); });
+
+        if (charts.trend) charts.trend.destroy();
+        charts.trend = new window.Chart(document.getElementById('chart-trend'), {
+          type: 'bar',
+          data: {
+            labels: dates,
+            datasets: [
+              {
+                type: 'line',
+                label: 'คะแนนรวมเฉลี่ย (เต็ม 80)',
+                data: avgScores,
+                borderColor: '#0f766e',
+                backgroundColor: '#0f766e',
+                borderWidth: 2.5,
+                tension: 0.25,
+                yAxisID: 'y1'
+              },
+              {
+                type: 'bar',
+                label: 'จำนวนผู้ส่ง (คน)',
+                data: counts,
+                backgroundColor: 'rgba(2, 132, 199, 0.3)',
+                borderColor: '#0284c7',
+                borderWidth: 1,
+                borderRadius: 4,
+                yAxisID: 'y'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                type: 'linear',
+                position: 'left',
+                beginAtZero: true,
+                ticks: { precision: 0 },
+                title: { display: true, text: 'จำนวนคน' }
+              },
+              y1: {
+                type: 'linear',
+                position: 'right',
+                min: 20,
+                max: 80,
+                grid: { drawOnChartArea: false },
+                title: { display: true, text: 'คะแนนรวมเฉลี่ย' }
+              }
+            },
+            plugins: {
+              legend: { position: 'bottom' }
+            }
+          }
+        });
+      }
+
+      // Zone 3: 20-Item Deep Dive
+      function renderItemAnalysis() {
+        const list = state.filteredRecords;
+        const n = list.length || 1;
+        const catFilter = itemCatFilter.value;
+        const sortMode = itemSortOrder.value;
+
+        let stats = QUESTIONS.filter(function (q) {
+          return catFilter === 'ALL' || q.cat === catFilter;
+        }).map(function (q) {
+          const key = 'q' + (q.id < 10 ? '0' + q.id : q.id) + '_score';
+          const vals = list.map(function (r) { return r.qScores[key] || 0; }).filter(function (v) { return v > 0; });
+          const avg = vals.length ? mean(vals) : 0;
+          const lowCnt = vals.filter(function (v) { return v <= 2; }).length;
+          const lowPct = vals.length ? Math.round((lowCnt / vals.length) * 100) : 0;
+          return {
+            q: q,
+            avg: avg,
+            lowCnt: lowCnt,
+            lowPct: lowPct,
+            totalValid: vals.length || n
+          };
+        });
+
+        if (sortMode === 'ASC_SCORE') {
+          stats.sort(function (a, b) { return a.avg - b.avg || a.q.id - b.q.id; });
+        } else if (sortMode === 'DESC_SCORE') {
+          stats.sort(function (a, b) { return b.avg - a.avg || a.q.id - b.q.id; });
+        } else {
+          stats.sort(function (a, b) { return a.q.id - b.q.id; });
+        }
+
+        const grid = document.getElementById('items-analysis-grid');
+        grid.innerHTML = stats.map(function (st) {
+          const pctWidth = Math.round((st.avg / 4) * 100);
+          let barColor = '#0284c7';
+          if (st.avg < 2.6) barColor = '#d97706';
+          else if (st.avg >= 3.3) barColor = '#10b981';
+
+          return '<div class="item-stat-row">' +
+            '<div class="item-stat-top">' +
+              '<div>' +
+                '<div class="item-q-title">ข้อ ' + st.q.id + '. ' + escapeHtml(st.q.text) + '</div>' +
+                '<div class="item-tags">' +
+                  '<span class="mini-tag">' + st.q.catName + '</span>' +
+                  (st.q.reverse ? '<span class="mini-tag rev">ข้อกลับคะแนน (กลุ่ม 2)</span>' : '') +
+                '</div>' +
+              '</div>' +
+              '<div class="item-avg-box">' +
+                '<div class="item-avg-num" style="color:' + barColor + ';">' + st.avg.toFixed(2) + '</div>' +
+                '<div style="font-size:0.74rem;color:var(--muted);">เต็ม 4.00</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="item-bar-track">' +
+              '<div class="item-bar-fill" style="width:' + pctWidth + '%; background:' + barColor + ';"></div>' +
+            '</div>' +
+            '<div class="item-stat-foot">' +
+              '<span>ได้คะแนนน้อย (1–2 คะแนน): <strong>' + st.lowCnt + ' คน (' + st.lowPct + '%)</strong></span>' +
+              '<span>ค่าเฉลี่ยคิดเป็น ' + pctWidth + '%</span>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      itemCatFilter.addEventListener('change', renderItemAnalysis);
+      itemSortOrder.addEventListener('change', renderItemAnalysis);
+
+      // Zone 4: Sortable & Paginated Respondent Table
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getSortedRecords() {
+        const arr = state.filteredRecords.slice();
+        const field = state.sortField;
+        const mult = state.sortDir === 'asc' ? 1 : -1;
+
+        arr.sort(function (a, b) {
+          const va = a[field];
+          const vb = b[field];
+          if (typeof va === 'number' && typeof vb === 'number') {
+            return (va - vb) * mult;
+          }
+          return String(va || '').localeCompare(String(vb || ''), 'th') * mult;
+        });
+        return arr;
+      }
+
+      function renderRespondentTable() {
+        const sorted = getSortedRecords();
+        const total = sorted.length;
+        const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
+        if (state.currentPage > totalPages) state.currentPage = totalPages;
+
+        const startIdx = (state.currentPage - 1) * state.pageSize;
+        const pageRows = sorted.slice(startIdx, startIdx + state.pageSize);
+
+        const tbody = document.getElementById('respondent-tbody');
+        tbody.innerHTML = pageRows.map(function (r) {
+          const yrLabel = r.student_year === 'อื่นๆ' && r.student_year_detail
+            ? 'อื่นๆ (' + escapeHtml(r.student_year_detail) + ')'
+            : escapeHtml(r.student_year);
+
+          const nameCell = r.is_anonymous
+            ? '<span class="anon-chip">Anonymous (ไม่ระบุตัวตน)</span>'
+            : '<strong>' + escapeHtml(r.respondent_name) + '</strong>';
+
+          return '<tr>' +
+            '<td style="white-space:nowrap;">' + escapeHtml(r.submitted_at) + '</td>' +
+            '<td>' + nameCell + '</td>' +
+            '<td>' + escapeHtml(r.gender) + '</td>' +
+            '<td class="num-cell">' + (r.age || '-') + '</td>' +
+            '<td>' + yrLabel + '</td>' +
+            '<td class="num-cell">' + r.score_emotional + '</td>' +
+            '<td class="num-cell">' + r.score_encouragement + '</td>' +
+            '<td class="num-cell">' + r.score_coping + '</td>' +
+            '<td class="num-cell"><strong>' + r.score_total + '</strong></td>' +
+            '<td><span class="status-badge badge-' + r.key_total + '">' + escapeHtml(r.level_total) + '</span></td>' +
+            '<td><button type="button" class="btn btn-outline-brand btn-sm btn-view-detail" data-sub-id="' + escapeHtml(r.submission_id) + '">ดูโปรไฟล์</button></td>' +
+          '</tr>';
+        }).join('');
+
+        Array.from(tbody.querySelectorAll('.btn-view-detail')).forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const subId = btn.getAttribute('data-sub-id');
+            const found = state.filteredRecords.find(function (x) { return x.submission_id === subId; });
+            if (found) openStudentDetailModal(found);
+          });
+        });
+
+        document.getElementById('table-page-info').textContent =
+          'แสดง ' + (startIdx + 1) + '–' + Math.min(startIdx + state.pageSize, total) + ' จาก ' + total + ' รายการ (หน้า ' + state.currentPage + '/' + totalPages + ')';
+
+        document.getElementById('btn-page-prev').disabled = state.currentPage <= 1;
+        document.getElementById('btn-page-next').disabled = state.currentPage >= totalPages;
+      }
+
+      Array.from(document.querySelectorAll('.data-table th[data-sort]')).forEach(function (th) {
+        th.addEventListener('click', function () {
+          const field = th.getAttribute('data-sort');
+          if (state.sortField === field) {
+            state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            state.sortField = field;
+            state.sortDir = 'desc';
+          }
+          state.currentPage = 1;
+          renderRespondentTable();
+        });
+      });
+
+      document.getElementById('btn-page-prev').addEventListener('click', function () {
+        if (state.currentPage > 1) {
+          state.currentPage -= 1;
+          renderRespondentTable();
+        }
+      });
+
+      document.getElementById('btn-page-next').addEventListener('click', function () {
+        state.currentPage += 1;
+        renderRespondentTable();
+      });
+
+      // Zone 5: Individual Student Profile Modal
+      function openStudentDetailModal(rec) {
+        const yrText = rec.student_year === 'อื่นๆ' && rec.student_year_detail
+          ? 'อื่นๆ (' + rec.student_year_detail + ')'
+          : rec.student_year;
+
+        document.getElementById('student-modal-title').textContent =
+          'โปรไฟล์ผลการประเมิน: ' + (rec.is_anonymous ? 'Anonymous (ไม่ระบุตัวตน)' : rec.respondent_name);
+
+        document.getElementById('detail-meta-grid').innerHTML =
+          '<div class="meta-box"><span>รหัสอ้างอิง</span><strong>' + escapeHtml(rec.submission_id) + '</strong></div>' +
+          '<div class="meta-box"><span>วัน-เวลาที่ส่ง</span><strong>' + escapeHtml(rec.submitted_at) + '</strong></div>' +
+          '<div class="meta-box"><span>เพศ / อายุ</span><strong>' + escapeHtml(rec.gender) + ' • ' + (rec.age || '-') + ' ปี</strong></div>' +
+          '<div class="meta-box"><span>ชั้นปี</span><strong>' + escapeHtml(yrText) + '</strong></div>';
+
+        document.getElementById('detail-dim-cards').innerHTML =
+          '<div class="meta-box"><span>คะแนนรวม (เกณฑ์ 55–69)</span><strong>' + rec.score_total + ' / 80</strong> <span class="status-badge badge-' + rec.key_total + '" style="margin-top:4px;">' + escapeHtml(rec.level_total) + '</span></div>' +
+          '<div class="meta-box"><span>1. อึด อารมณ์ (เกณฑ์ 27–34)</span><strong>' + rec.score_emotional + ' / 40</strong> <span class="status-badge badge-' + rec.key_emotional + '" style="margin-top:4px;">' + escapeHtml(rec.level_emotional) + '</span></div>' +
+          '<div class="meta-box"><span>2. ฮึด กำลังใจ (เกณฑ์ 14–19)</span><strong>' + rec.score_encouragement + ' / 20</strong> <span class="status-badge badge-' + rec.key_encouragement + '" style="margin-top:4px;">' + escapeHtml(rec.level_encouragement) + '</span></div>' +
+          '<div class="meta-box"><span>3. สู้ จัดการปัญหา (เกณฑ์ 13–18)</span><strong>' + rec.score_coping + ' / 20</strong> <span class="status-badge badge-' + rec.key_coping + '" style="margin-top:4px;">' + escapeHtml(rec.level_coping) + '</span></div>';
+
+        const lowNotes = [];
+        if (rec.key_emotional === 'low') lowNotes.push('ด้านความทนทานทางอารมณ์ (ควรฝึกสติ หายใจช้าๆ ลึกๆ และจัดการความเครียดเล็กน้อย)');
+        if (rec.key_encouragement === 'low') lowNotes.push('ด้านกำลังใจ (ควรเสริมแรงจูงใจ นึกถึงคนใกล้ชิดที่เป็นที่พึ่ง และพูดให้กำลังใจตนเอง)');
+        if (rec.key_coping === 'low') lowNotes.push('ด้านการจัดการกับปัญหา (ควรฝึกวิเคราะห์ทางเลือก ข้อดี-ข้อเสีย และวางแผนสำรอง)');
+
+        const adviceEl = document.getElementById('detail-advice-box');
+        if (lowNotes.length > 0) {
+          adviceEl.innerHTML = '<strong>ประเด็นที่ควรส่งเสริมเพิ่มเติม:</strong> ' + lowNotes.join(' • ');
+        } else if (rec.key_total === 'high') {
+          adviceEl.innerHTML = '<strong>สรุปภาพรวม:</strong> มีพลังสุขภาพจิตดีเยี่ยมครบทุกองค์ประกอบ ควรส่งเสริมให้รักษาศักยภาพนี้ไว้';
+        } else {
+          adviceEl.innerHTML = '<strong>สรุปภาพรวม:</strong> องค์ประกอบทั้ง 3 ด้านอยู่ในเกณฑ์ปกติขึ้นไป สามารถเสริมสร้างทักษะการแก้ปัญหาและกำลังใจให้แข็งแกร่งยิ่งขึ้นได้';
+        }
+
+        document.getElementById('detail-items-tbody').innerHTML = QUESTIONS.map(function (q) {
+          const key = 'q' + (q.id < 10 ? '0' + q.id : q.id) + '_score';
+          const sc = rec.qScores[key] || 0;
+          return '<tr>' +
+            '<td>' + q.id + '</td>' +
+            '<td style="white-space:nowrap;">' + q.catName + '</td>' +
+            '<td>' + escapeHtml(q.text) + (q.reverse ? ' <span class="mini-tag rev">กลับคะแนน</span>' : '') + '</td>' +
+            '<td class="num-cell"><strong>' + sc + '</strong> / 4</td>' +
+          '</tr>';
+        }).join('');
+
+        studentModal.classList.add('open');
+        document.body.classList.add('modal-open');
+
+        if (typeof window.Chart !== 'undefined') {
+          if (charts.detailRadar) charts.detailRadar.destroy();
+          charts.detailRadar = new window.Chart(document.getElementById('detail-radar-canvas'), {
+            type: 'radar',
+            data: {
+              labels: ['อึด', 'ฮึด', 'สู้'],
+              datasets: [
+                {
+                  label: 'คะแนนบุคคล (%)',
+                  data: [
+                    Math.round((rec.score_emotional / 40) * 100),
+                    Math.round((rec.score_encouragement / 20) * 100),
+                    Math.round((rec.score_coping / 20) * 100)
+                  ],
+                  backgroundColor: 'rgba(15, 118, 110, 0.25)',
+                  borderColor: '#0f766e',
+                  borderWidth: 2
+                },
+                {
+                  label: 'เกณฑ์ปกติขั้นต่ำ',
+                  data: [67.5, 70, 65],
+                  backgroundColor: 'transparent',
+                  borderColor: '#64748b',
+                  borderDash: [4, 4],
+                  borderWidth: 1.5
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: { r: { min: 0, max: 100, ticks: { display: false } } },
+              plugins: { legend: { display: false } }
+            }
+          });
+        }
+      }
+
+      function closeModals() {
+        studentModal.classList.remove('open');
+        codegsModal.classList.remove('open');
+        document.body.classList.remove('modal-open');
+      }
+
+      btnCloseStudent.addEventListener('click', closeModals);
+      document.getElementById('btn-close-codegs').addEventListener('click', closeModals);
+      document.getElementById('btn-login-codegs').addEventListener('click', function () {
+        codegsModal.classList.add('open');
+        document.body.classList.add('modal-open');
+      });
+      document.getElementById('btn-dash-codegs').addEventListener('click', function () {
+        codegsModal.classList.add('open');
+        document.body.classList.add('modal-open');
+      });
+
+      [studentModal, codegsModal].forEach(function (m) {
+        m.addEventListener('click', function (e) {
+          if (e.target === m) closeModals();
+        });
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeModals();
+      });
+
+      btnCopyCodegs.addEventListener('click', async function () {
+        const text = codegsTextarea.value;
+        let ok = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            ok = true;
+          }
+        } catch (err) { ok = false; }
+        if (!ok) {
+          codegsTextarea.focus();
+          codegsTextarea.select();
+          try { ok = document.execCommand('copy'); } catch (err2) { ok = false; }
+        }
+        btnCopyCodegs.textContent = ok ? 'คัดลอกเรียบร้อยแล้ว!' : 'เลือกโค้ดแล้ว กด Ctrl+C เพื่อคัดลอก';
+        setTimeout(function () { btnCopyCodegs.textContent = 'คัดลอกโค้ด Code.gs'; }, 2200);
+      });
+
+      // CSV Export (UTF-8 with BOM for Thai Excel compatibility)
+      btnExportCsv.addEventListener('click', function () {
+        if (!state.filteredRecords.length) return;
+        const headers = [
+          'submission_id', 'submitted_at', 'is_anonymous', 'respondent_name',
+          'gender', 'age', 'student_year', 'student_year_detail',
+          'score_emotional', 'level_emotional',
+          'score_encouragement', 'level_encouragement',
+          'score_coping', 'level_coping',
+          'score_total', 'level_total'
+        ];
+        for (let i = 1; i <= 20; i++) {
+          headers.push('q' + (i < 10 ? '0' + i : i) + '_score');
+        }
+
+        function csvCell(val) {
+          const s = String(val === undefined || val === null ? '' : val);
+          if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+          return s;
+        }
+
+        const lines = [headers.join(',')];
+        state.filteredRecords.forEach(function (r) {
+          const row = [
+            r.submission_id, r.submitted_at, r.is_anonymous, r.respondent_name,
+            r.gender, r.age, r.student_year, r.student_year_detail,
+            r.score_emotional, r.level_emotional,
+            r.score_encouragement, r.level_encouragement,
+            r.score_coping, r.level_coping,
+            r.score_total, r.level_total
+          ];
+          for (let i = 1; i <= 20; i++) {
+            row.push(r.qScores['q' + (i < 10 ? '0' + i : i) + '_score'] || '');
+          }
+          lines.push(row.map(csvCell).join(','));
+        });
+
+        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const dl = document.createElement('a');
+        dl.href = url;
+        dl.download = (state.mode === 'sample' ? 'RQ_Sample_Export_' : 'RQ_Evaluations_Export_') + new Date().toISOString().slice(0, 10) + '.csv';
+        document.body.appendChild(dl);
+        dl.click();
+        document.body.removeChild(dl);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+    })();
+  </script>
+</body>
+</html>
