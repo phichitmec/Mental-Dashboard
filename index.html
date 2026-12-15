@@ -620,7 +620,7 @@
       align-items: end;
     }
 
-    @media (min-width: 480px) {
+    @media (min-width: 640px) {
       .filter-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
@@ -630,7 +630,7 @@
       }
     }
 
-    @media (min-width: 768px) {
+    @media (min-width: 1024px) {
       .filter-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
@@ -639,23 +639,13 @@
       }
     }
 
-    @media (min-width: 1200px) {
+    @media (min-width: 1440px) {
       .filter-grid {
         grid-template-columns: repeat(5, minmax(0, 1fr));
         gap: 14px;
       }
       .filter-grid > .filter-field:last-child {
         grid-column: span 2;
-      }
-    }
-
-    @media (min-width: 1720px) {
-      .filter-grid {
-        grid-template-columns: repeat(9, minmax(0, 1fr));
-        gap: 12px;
-      }
-      .filter-grid > .filter-field:last-child {
-        grid-column: auto;
       }
     }
 
@@ -698,6 +688,24 @@
       outline: none;
       border-color: var(--focus);
       box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.15);
+    }
+
+    .datetime-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+      align-items: center;
+    }
+
+    @media (min-width: 360px) {
+      .datetime-pair {
+        grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+      }
+    }
+
+    .datetime-pair .filter-input {
+      padding-left: 8px;
+      padding-right: 8px;
     }
 
     .age-range-pair {
@@ -1679,13 +1687,19 @@
 
         <div class="filter-grid">
           <div class="filter-field">
-            <label for="f-date-start">ตั้งแต่วันที่</label>
-            <input type="date" id="f-date-start" class="filter-input">
+            <label for="f-date-start">ตั้งแต่วันที่ / เวลา</label>
+            <div class="datetime-pair">
+              <input type="date" id="f-date-start" class="filter-input" aria-label="ตั้งแต่วันที่">
+              <input type="time" id="f-time-start" class="filter-input" aria-label="ตั้งแต่เวลา">
+            </div>
           </div>
 
           <div class="filter-field">
-            <label for="f-date-end">ถึงวันที่</label>
-            <input type="date" id="f-date-end" class="filter-input">
+            <label for="f-date-end">ถึงวันที่ / เวลา</label>
+            <div class="datetime-pair">
+              <input type="date" id="f-date-end" class="filter-input" aria-label="ถึงวันที่">
+              <input type="time" id="f-time-end" class="filter-input" aria-label="ถึงเวลา">
+            </div>
           </div>
 
           <div class="filter-field">
@@ -2133,7 +2147,7 @@
       // and format in Thailand timezone (UTC+7) as "7 December 2026 15:20"
       function parseSubmittedAtBangkok(rawVal) {
         const s = String(rawVal === undefined || rawVal === null ? '' : rawVal).trim();
-        if (!s) return { display: '', dateOnly: '', ts: 0 };
+        if (!s) return { display: '', dateOnly: '', timeOnly: '', dateTimeHm: '', ts: 0 };
 
         let utcMs = NaN;
         const noTzMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?$/);
@@ -2166,9 +2180,14 @@
 
         if (Number.isNaN(utcMs)) {
           const fallbackDate = s.slice(0, 10);
+          const validDate = /^\d{4}-\d{2}-\d{2}$/.test(fallbackDate) ? fallbackDate : '';
+          const timeMatch = s.match(/(\d{2}:\d{2})/);
+          const validTime = timeMatch ? timeMatch[1] : '';
           return {
             display: s,
-            dateOnly: /^\d{4}-\d{2}-\d{2}$/.test(fallbackDate) ? fallbackDate : '',
+            dateOnly: validDate,
+            timeOnly: validTime,
+            dateTimeHm: validDate && validTime ? (validDate + ' ' + validTime) : '',
             ts: 0
           };
         }
@@ -2179,10 +2198,14 @@
         const year = bkk.getUTCFullYear();
         const hh = pad2(bkk.getUTCHours());
         const mm = pad2(bkk.getUTCMinutes());
+        const dateOnly = year + '-' + pad2(monthIdx + 1) + '-' + pad2(day);
+        const timeOnly = hh + ':' + mm;
 
         return {
-          display: day + ' ' + MONTHS_EN[monthIdx] + ' ' + year + ' ' + hh + ':' + mm,
-          dateOnly: year + '-' + pad2(monthIdx + 1) + '-' + pad2(day),
+          display: day + ' ' + MONTHS_EN[monthIdx] + ' ' + year + ' ' + timeOnly,
+          dateOnly: dateOnly,
+          timeOnly: timeOnly,
+          dateTimeHm: dateOnly + ' ' + timeOnly,
           ts: utcMs
         };
       }
@@ -2220,6 +2243,8 @@
           submitted_at: parsedTime.display,
           submitted_ts: parsedTime.ts,
           date_only: parsedTime.dateOnly,
+          time_only: parsedTime.timeOnly,
+          datetime_hm: parsedTime.dateTimeHm,
           is_anonymous: isAnon,
           respondent_name: isAnon ? 'Anonymous' : String(raw.respondent_name || 'ไม่ระบุชื่อ'),
           gender: String(raw.gender || 'ไม่ระบุ').trim(),
@@ -2286,7 +2311,9 @@
 
       // Filters
       const fDateStart = document.getElementById('f-date-start');
+      const fTimeStart = document.getElementById('f-time-start');
       const fDateEnd = document.getElementById('f-date-end');
+      const fTimeEnd = document.getElementById('f-time-end');
       const fWorkshop = document.getElementById('f-workshop');
       const fYear = document.getElementById('f-year');
       const fGender = document.getElementById('f-gender');
@@ -2467,7 +2494,9 @@
       // Filtering Engine
       function resetAllFilters(shouldRender) {
         fDateStart.value = '';
+        fTimeStart.value = '';
         fDateEnd.value = '';
+        fTimeEnd.value = '';
         fWorkshop.value = 'ALL';
         fYear.value = 'ALL';
         fGender.value = 'ALL';
@@ -2485,8 +2514,15 @@
       btnResetFilters.addEventListener('click', function () { resetAllFilters(true); });
       document.getElementById('btn-empty-reset').addEventListener('click', function () { resetAllFilters(true); });
 
-      [fDateStart, fDateEnd, fWorkshop, fYear, fGender, fAgeMin, fAgeMax, fLevel, fAnon].forEach(function (el) {
+      [fDateStart, fTimeStart, fDateEnd, fTimeEnd, fWorkshop, fYear, fGender, fAgeMin, fAgeMax, fLevel, fAnon].forEach(function (el) {
         el.addEventListener('change', function () {
+          state.currentPage = 1;
+          applyFiltersAndRender();
+        });
+      });
+
+      [fDateStart, fTimeStart, fDateEnd, fTimeEnd].forEach(function (el) {
+        el.addEventListener('input', function () {
           state.currentPage = 1;
           applyFiltersAndRender();
         });
@@ -2502,7 +2538,9 @@
 
       function applyFiltersAndRender() {
         const dStart = fDateStart.value;
+        const tStart = fTimeStart.value;
         const dEnd = fDateEnd.value;
+        const tEnd = fTimeEnd.value;
         const ws = fWorkshop.value;
         const yr = fYear.value;
         const gen = fGender.value;
@@ -2513,8 +2551,20 @@
         const q = fSearch.value.trim().toLowerCase();
 
         state.filteredRecords = state.allRecords.filter(function (r) {
-          if (dStart && r.date_only && r.date_only < dStart) return false;
-          if (dEnd && r.date_only && r.date_only > dEnd) return false;
+          if (dStart) {
+            const startBound = dStart + ' ' + (tStart || '00:00');
+            if (!r.datetime_hm || r.datetime_hm < startBound) return false;
+          } else if (tStart) {
+            if (!r.time_only || r.time_only < tStart) return false;
+          }
+
+          if (dEnd) {
+            const endBound = dEnd + ' ' + (tEnd || '23:59');
+            if (!r.datetime_hm || r.datetime_hm > endBound) return false;
+          } else if (tEnd) {
+            if (!r.time_only || r.time_only > tEnd) return false;
+          }
+
           if (ws !== 'ALL' && r.resilience_exp !== ws) return false;
           if (yr !== 'ALL' && r.student_year !== yr) return false;
           if (gen !== 'ALL' && r.gender !== gen) return false;
